@@ -38,7 +38,35 @@ En la figura~\ref{fig:res_pr_n50} se comparan el valor de AP y su MCC correspond
 \label{fig:res_pr_n50}
 \end{figure}
 
-La prueba global rechazó la igualdad de los ocho modelos en las ocho métricas, con un valor $p$ ajustado menor que 0.001. Las comparaciones por pares muestran, sin embargo, que no todos los modelos se distinguen entre sí. El \textit{recall} es la métrica con menos diferencias: 14 de los 28 pares no fueron significativos, y Qwen3.5-9B no se distinguió en ella de Granite-4.1-3B, Gemma-3-4B, Ling-3.0-tiny ni Ministral-3-3B, con un valor $p$ ajustado de 1.0, ni de Phi-3.5-mini, con 0.057. En precisión, $F_1$, MCC y \textit{balanced accuracy}, los pares no significativos se concentraron entre los modelos de menor desempeño, y Granite-4.1-3B y Phi-3.5-mini tampoco se distinguieron en precisión, $F_1$ ni MCC. En AUC solo dos pares no fueron significativos, Ling-3.0-tiny frente a Granite-4.1-3B y Ministral-3-3B frente a Phi-3.5-mini, y en exactitud y especificidad todos lo fueron. En las comparaciones de Qwen3.5-9B con cada uno de los otros siete modelos, la diferencia fue significativa en precisión, $F_1$, MCC, \textit{balanced accuracy} y AUC, con un valor $p$ ajustado de 0.003, y el intervalo de confianza del 95\,\% de su MCC fue de 0.31 a 0.43.
+La prueba global rechazó la igualdad de los ocho modelos en las ocho métricas, con un valor $p$ ajustado menor que 0.001. Las comparaciones por pares muestran, sin embargo, que no todos los modelos se distinguen entre sí. El \textit{recall} es la métrica con menos diferencias: 14 de los 28 pares no fueron significativos, y Qwen3.5-9B no se distinguió en ella de Granite-4.1-3B, Gemma-3-4B, Ling-3.0-tiny ni Ministral-3-3B, con un valor $p$ ajustado de 1.0, ni de Phi-3.5-mini, con 0.057. En precisión, $F_1$, MCC y \textit{balanced accuracy}, los pares no significativos se concentraron entre los modelos de menor desempeño, y Granite-4.1-3B y Phi-3.5-mini tampoco se distinguieron en precisión, $F_1$ ni MCC. En AUC solo dos pares no fueron significativos, Ling-3.0-tiny frente a Granite-4.1-3B y Ministral-3-3B frente a Phi-3.5-mini, y en exactitud y especificidad todos lo fueron. En las comparaciones de Qwen3.5-9B con cada uno de los otros siete modelos, la diferencia fue significativa en precisión, $F_1$, MCC, \textit{balanced accuracy} y AUC, con un valor $p$ ajustado de 0.003, y el intervalo de confianza del 95\,\% de su MCC fue de 0.31 a 0.43. En las figuras~\ref{fig:res_n50_precision} a~\ref{fig:res_n50_balacc} se muestran, con sus intervalos de confianza del 95\,\%, las cuatro métricas en las que los modelos se distinguieron con mayor claridad; el \textit{recall} no se incluye porque la mitad de sus pares no fue significativa. En las cuatro figuras los modelos siguen el orden de su MCC.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_precision.pdf}
+\caption{Precisión de los ocho SLM con $N = 50$ (4\,463 lotes, 130 con error), ordenados por MCC. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, la precisión de un clasificador al azar (0.029). Qwen3.5-9B obtuvo la mayor precisión y se distinguió de los otros siete modelos, mientras que Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.).}
+\label{fig:res_n50_precision}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_f1.pdf}
+\caption{$F_1$ de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\%. Qwen3.5-9B obtuvo el mayor $F_1$ y se distinguió de los otros siete modelos, mientras que Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.).}
+\label{fig:res_n50_f1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_mcc.pdf}
+\caption{MCC de los ocho SLM con $N = 50$. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el MCC de un clasificador al azar (0). Qwen3.5-9B obtuvo el mayor MCC y se distinguió de los otros siete modelos; Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.), y el intervalo de SmolLM2-1.7B-Instruct incluye el valor del azar.}
+\label{fig:res_n50_mcc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_balacc.pdf}
+\caption{\textit{Balanced accuracy} de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el valor de un clasificador al azar (0.5). Qwen3.5-9B obtuvo el mayor valor, y el Llama-3.2-1B \textit{log-analyzer} y SmolLM2-1.7B-Instruct quedaron cerca del azar.}
+\label{fig:res_n50_balacc}
+\end{figure}
 
 \subsection{Respuestas inválidas y tiempo de ejecución}
 
@@ -160,8 +188,8 @@ Con $N = 20$, el acuerdo superó al azar en seis modelos, con un valor $p$ ajust
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figs/resultados/kappa_consistencia.pdf}
-\caption{Kappa de Cohen de cada modelo con $N = 30$ y $N = 20$ frente a sus respuestas con $N = 50$. Las barras son los intervalos de confianza del 95\,\%, y los marcadores huecos indican un acuerdo que no superó al azar.}
+\includegraphics[width=0.89\textwidth]{figs/resultados/kappa_barras.pdf}
+\caption{Kappa de Cohen de cada modelo con $N = 30$ y $N = 20$ frente a sus propias respuestas con $N = 50$, con su valor al final de cada barra; las barras huecas indican un acuerdo que no superó al azar. Granite-4.1-3B, Phi-3.5-mini y Qwen3.5-9B mantuvieron casi el mismo kappa con ambos tamaños, el de Gemma-3-4B subió y el de SmolLM2-1.7B-Instruct bajó con $N = 20$, y Ling-3.0-tiny, Ministral-3-3B y el Llama-3.2-1B \textit{log-analyzer} quedaron cerca de 0. Los intervalos de confianza del 95\,\% se presentan en las tablas~\ref{tab:res_consistencia} y~\ref{tab:res_consistencia_n20}.}
 \label{fig:res_kappa}
 \end{figure}
 
@@ -190,7 +218,35 @@ Ajustado con umbral & 0.978 & 1 & 4 & 0.96 & 0.86 & 0.91 & 0.93 & 0.91 [0.84, 0.
 
 La prueba global rechazó la igualdad en precisión, $F_1$, exactitud, especificidad y MCC, con un valor $p$ ajustado menor que 0.001, pero no en \textit{recall}, \textit{balanced accuracy} ni AUC. En la comparación por pares entre el modelo ajustado y el base, la diferencia fue significativa en esas cinco métricas, todas con un valor $p$ ajustado menor que 0.001.
 
-Entre el modelo base con umbral y el modelo base con su respuesta directa, la diferencia de MCC fue significativa, con un valor $p$ ajustado menor que 0.001. Entre el modelo ajustado y el modelo base con umbral, la diferencia de MCC no fue significativa (valor $p$ ajustado de 0.20), ni tampoco la de \textit{recall}. Los dos errores que el modelo ajustado siguió omitiendo también los omitió el modelo base con umbral.
+Entre el modelo base con umbral y el modelo base con su respuesta directa, la diferencia de MCC fue significativa, con un valor $p$ ajustado menor que 0.001. Entre el modelo ajustado y el modelo base con umbral, la diferencia de MCC no fue significativa (valor $p$ ajustado de 0.20), ni tampoco la de \textit{recall}. Los dos errores que el modelo ajustado siguió omitiendo también los omitió el modelo base con umbral. En las figuras~\ref{fig:res_ajuste_precision} a~\ref{fig:res_ajuste_mcc} se comparan las cuatro variantes con sus intervalos de confianza del 95\,\%, en una figura por métrica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_precision.pdf}
+\caption{Precisión de Qwen3.5-9B base y ajustado, con su respuesta directa (círculos) y con el umbral elegido en la validación (rombos), sobre los 892 lotes de prueba (29 con error). Las barras son los intervalos de confianza del 95\,\%, y los corchetes indican el valor $p$ ajustado con Holm de la comparación del modelo ajustado con el base y con el base con umbral. El ajuste fino elevó la precisión de 0.20 a 0.96, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
+\label{fig:res_ajuste_precision}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_recall.pdf}
+\caption{\textit{Recall} de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\%. La prueba global no rechazó la igualdad del \textit{recall} entre las cuatro variantes, por lo que no se muestran comparaciones por pares.}
+\label{fig:res_ajuste_recall}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_f1.pdf}
+\caption{$F_1$ de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. El ajuste fino elevó el $F_1$ de 0.33 a 0.95, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
+\label{fig:res_ajuste_f1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_mcc.pdf}
+\caption{MCC de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. El ajuste fino elevó el MCC de 0.41 a 0.95, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
+\label{fig:res_ajuste_mcc}
+\end{figure}
 
 La AP de ambos modelos es casi igual, y sus curvas de precisión-\textit{recall} prácticamente se superponen, como se observa en la figura~\ref{fig:res_pr_ajuste}.
 
@@ -283,13 +339,13 @@ Vía rápida & exacta & 201 & 7 & 54 & 0.79 & 0.931 & 0.959 & 0.85 & 39.5 \\
 \normalsize
 \end{table}
 
-En la figura~\ref{fig:res_sim_tradeoff} se resumen ambas tablas: para cada configuración se muestran los incidentes detectados y las falsas alarmas frente a la proporción de lotes enviados al SLM.
+En la figura~\ref{fig:res_sim_fa_mejores} se muestra cómo se acumularon las falsas alarmas a lo largo del flujo con cada método en su mejor configuración, que es la de mayor MCC en ambas tablas, o la de menor uso del SLM en caso de empate, y resultó la misma con los dos modelos: la caché por lote de 0.99, la caché por evento de 0.85 y la vía rápida exacta.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figs/resultados/sim_tradeoff.pdf}
-\caption{Detección y falsas alarmas frente a la proporción de lotes enviados al SLM.}
-\label{fig:res_sim_tradeoff}
+\includegraphics[width=\textwidth]{figs/resultados/sim_fa_mejores.pdf}
+\caption{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su mejor configuración, con el modelo base y con el ajustado; la línea punteada corresponde al SLM solo y la escala difiere entre paneles. Con el modelo base, la caché por evento de 0.85 terminó con 45 falsas alarmas frente a 520 con el SLM solo, mientras que la caché por lote y la vía rápida terminaron con 499 y 440. Con el modelo ajustado, la caché por evento y la caché por lote se mantuvieron cerca del SLM solo (4 y 8 frente a 7), y la vía rápida acumuló 54.}
+\label{fig:res_sim_fa_mejores}
 \end{figure}
 
 \subsection{Modelo base frente al ajustado en los lotes de prueba}

@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -49,11 +50,36 @@ def setup():
         "axes.spines.top": False,
         "axes.spines.right": False,
         "pdf.fonttype": 42,
+        "svg.fonttype": "none",  # texto editable en el SVG (Inkscape)
     })
 
 
-def save(fig, name):
+def save(fig, name, svg=False):
+    """Guarda <name>.pdf (y <name>.svg editable si svg=True)."""
     path = OUT_DIR / f"{name}.pdf"
     fig.savefig(path, bbox_inches="tight")
     print("guardado", path)
+    if svg:
+        fig.savefig(OUT_DIR / f"{name}.svg", bbox_inches="tight")
+        print("guardado", OUT_DIR / f"{name}.svg")
     return path
+
+
+def range_frame(ax, axis, values, fmt="{:.2f}"):
+    """Eje con marcas solo en el mínimo y el máximo de los valores graficados (marco de rango)."""
+    lo, hi = min(values), max(values)
+    ticks, labels = [lo, hi], [fmt.format(lo).replace("-", "−"), fmt.format(hi).replace("-", "−")]
+    if axis == "x":
+        ax.set_xticks(ticks, labels)
+        ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        ax.spines["bottom"].set_bounds(lo, hi)
+        # Si las dos marcas quedan a menos de 0.45 in, se alinean hacia afuera para que no se superpongan
+        px = ax.transData.transform([(lo, 0), (hi, 0)])[:, 0]
+        if abs(px[1] - px[0]) < 0.45 * ax.figure.dpi:
+            lab_lo, lab_hi = ax.get_xticklabels()
+            lab_lo.set_horizontalalignment("right")
+            lab_hi.set_horizontalalignment("left")
+    else:
+        ax.set_yticks(ticks, labels)
+        ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        ax.spines["left"].set_bounds(lo, hi)
