@@ -2,12 +2,13 @@
 
 Lee los eventos conservados por el prefiltro (processed_logs.jsonl), los ordena por su marca de
 tiempo (hora local del servicio, UTC-5) y los agrupa de 50 en 50, como el ingestor. Panel superior:
-eventos promedio por hora según la hora del día. Panel inferior: tiempo de llenado de los lotes
-(del primer al evento 50) según la hora en que llegó su primer evento; mediana y rango intercuartílico.
+eventos promedio por hora según la hora del día, como curva continua (interpolación PCHIP). Panel inferior: tiempo de llenado de los lotes
+(del primer al evento 50) según la hora en que llegó su primer evento; solo la mediana (el rango intercuartílico se
+imprime pero no se grafica, porque el texto no lo discute).
 
 Uso (desde slm-pipeline-thesis/):
-  ../Tesis/TesisPipelineDev/scripts/.venv/bin/python figs/resultados/latencia_por_hora.py \
-      ../Tesis/TesisPipelineDev/scripts/pseudo_labeling/data/ms_users/processed_logs.jsonl
+  ../Tesis/scripts/.venv/bin/python figs/resultados/latencia_por_hora.py \
+      ../Tesis/scripts/pseudo_labeling/data/ms_users/processed_logs.jsonl
 """
 import json
 import statistics
@@ -20,6 +21,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 N = 50
 BLUE, ORANGE, TEXT2, GREY = "#257de0", "#f47230", "#666666", "#ececec"
@@ -48,15 +50,16 @@ def main(logs, out_pdf):
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6.6), sharex=True, gridspec_kw={"height_ratios": [1, 1.3]})
     for ax in (ax1, ax2):  # horario laboral (8 a 17 h)
         ax.axvspan(7.5, 17.5, color=GREY, alpha=0.5, linewidth=0, zorder=0)
-    ax1.bar(hours, per_hour, width=0.8, color=BLUE, zorder=2)
+    # Curva continua por los promedios horarios (PCHIP: suave y sin sobrepasar los valores medidos)
+    fine = np.linspace(0, 23, 400)
+    ax1.plot(fine, PchipInterpolator(hours, per_hour)(fine), color=BLUE, linewidth=2, zorder=2)
+    ax1.set_ylim(bottom=0)
     ax1.set_ylabel("Eventos por hora\n(promedio)")
     ax1.set_title("(a) Tráfico del servicio", loc="left", fontsize=11)
     ax1.grid(axis="y", alpha=0.3)
     ax1.set_axisbelow(True)
 
-    ax2.fill_between(hours, q1, q3, color=ORANGE, alpha=0.2, linewidth=0, zorder=2,
-                     label="50 % central de los lotes (percentiles 25 a 75)")
-    ax2.plot(hours, med, color=ORANGE, linewidth=2, marker="o", markersize=5, zorder=3, label="Mediana")
+    ax2.plot(hours, med, color=ORANGE, linewidth=2, zorder=3, label="Mediana")
     ax2.axhline(50 / (len(ts) / (days * 86400)) / 60, color=TEXT2, linewidth=1, linestyle="--", zorder=2,
                 label="Con el ritmo promedio del servicio (0.179 eventos/s)")
     ax2.set_yscale("log")
@@ -75,6 +78,7 @@ def main(logs, out_pdf):
     fig.tight_layout()
     fig.savefig(out_pdf, bbox_inches="tight")
     fig.savefig(Path(out_pdf).with_suffix(".png"), dpi=130, bbox_inches="tight")
+    fig.savefig(Path(out_pdf).with_suffix(".svg"), bbox_inches="tight")
     print("guardado", out_pdf)
     for h in hours:
         print(f"{h:2d}h  {per_hour[h]:7.1f} ev/h  lotes {len(fills[h]):4d}  llenado mediana {med[h]:6.1f} min  IQR {q1[h]:.1f}-{q3[h]:.1f}")
