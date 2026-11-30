@@ -396,4 +396,12 @@ Estas mediciones a ritmo fijo sirvieron también para validar el modelo de colas
 
 La calidad de las recomendaciones no se evaluó de forma cuantitativa, y en la simulación las alertas se registraron en un archivo, sin enviarse a Slack. En la figura~\ref{fig:res_recomendacion} se muestra un ejemplo de una alerta y de la recomendación generada para un lote con error del \textit{ground truth}. El modelo ajustado escribió una descripción del error en todas sus alertas, pero dejó de proponer una acción, porque ese campo iba vacío en los ejemplos de entrenamiento; la causa probable y la acción sugerida siguen a cargo del recomendador.
 
-\figpendiente{fig:res_recomendacion}{Ejemplo de alerta y recomendación para un lote con error.}{Fragmento del lote con error (eventos señalados), la alerta enviada a Slack y la tarjeta del \textit{dashboard} con la causa probable y la acción sugerida por el recomendador. Tomar un caso real de \texttt{recommendations.jsonl} \falta{elegir un lote con error del \textit{ground truth} con recomendación registrada}.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/resultados/SlackWarning.png}\\[0.2cm]
+\small (a) Alertas en el canal de Slack.\\[0.3cm]
+\includegraphics[width=\textwidth]{figs/resultados/ReccomendationDashboard.png}\\[0.2cm]
+\small (b) Tarjeta de recomendaciones del \textit{dashboard}.
+\caption{Alertas y recomendaciones de una ejecución en flujo continuo con Qwen3.5-9B. El lote 121 corresponde a un lote con error del \textit{ground truth} insertado en el flujo: (a) su alerta, con probabilidad de error de 1.00, y (b) la causa probable y las acciones sugeridas por el recomendador, Llama~3.1-8B en esta ejecución.}
+\label{fig:res_recomendacion}
+\end{figure}

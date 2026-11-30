@@ -300,9 +300,21 @@ La detección se complementa con los mecanismos que llevan el resultado a las pe
 
 El \textit{dashboard} es una interfaz web propia que sigue una ejecución en vivo y muestra su estado, las métricas, los lotes fallidos, las alertas y las recomendaciones. También permite inyectar errores simulados en un \textit{pipeline} en ejecución: antes de cada lote, el \textit{pipeline} agrega los errores pendientes en posiciones aleatorias, con la marca de tiempo y el hilo de un evento vecino, y registra si el lote que los contiene fue detectado. La figura~\ref{fig:met_dashboard} muestra su interfaz.
 
-\figpendiente{fig:met_dashboard}{Interfaz del \textit{dashboard} durante una ejecución.}{Captura de pantalla del \textit{dashboard} con una ejecución en curso: estado de la ejecución, métricas, alertas, tarjeta de recomendaciones y tarjeta de inyección de errores.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/metodologia/dashboardExecution.png}
+\caption{Interfaz del \textit{dashboard} durante una ejecución en flujo continuo con Qwen3.5-9B: estado de la ejecución, métricas de errores, tiempos por lote, caché, modelos en uso y últimos lotes procesados.}
+\label{fig:met_dashboard}
+\end{figure}
 
-\figpendiente{fig:met_slack}{Ejemplo de alerta enviada a Slack.}{Captura de una alerta ``Error detectado'' en el canal de Slack, con modelo, ejecución, lote, probabilidad de error y archivos de origen.}
+En la figura~\ref{fig:met_slack} se muestran las alertas que recibió el canal de Slack en esa misma ejecución, precedidas por el aviso de inicio del \textit{pipeline}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/metodologia/slackMessage.png}
+\caption{Alertas ``Error detectado'' enviadas a Slack, con el modelo, la ejecución, el lote, la probabilidad de error y el origen de los eventos.}
+\label{fig:met_slack}
+\end{figure}
 
 \section{Evaluación por lotes}\label{sec:met_evaluacion}
 
