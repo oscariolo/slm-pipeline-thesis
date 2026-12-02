@@ -6,7 +6,7 @@ En este capítulo se presentan los resultados de la evaluación experimental. Pr
 
 La primera evaluación comparó la respuesta de cada SLM sobre los 4\,463 lotes de 50 eventos con la etiqueta del \textit{ground truth}, que contiene 130 lotes con error. Los lotes en que un modelo no dio una respuesta válida se contaron como fallos de ese modelo, de modo que todos se calificaron sobre los mismos 4\,463 lotes. En la tabla~\ref{tab:res_n50} se presentan las métricas, ordenadas por MCC. Como referencia para leerlas, un clasificador al azar, que marca los lotes como error sin considerar su contenido, obtiene en promedio un MCC de 0, una \textit{balanced accuracy} y un AUC de 0.5, y una AP igual a la proporción de lotes con error, que aquí es 0.029. Un modelo cuyos valores se acercan a esos no distingue los lotes con error de los normales, y cuanto más se acercan a 1, mejor los distingue.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Métricas de los SLM con $N = 50$ frente al \textit{ground truth} (4\,463 lotes, 130 con error). Bal. acc.: \textit{balanced accuracy}; FA: falsas alarmas; EO: errores omitidos.}
 \label{tab:res_n50}\label{tab:res_n50_final}
@@ -31,7 +31,7 @@ SmolLM2-1.7B-Instruct & 0.049 & 0.092 & 0.064 & 0.028 & 0.519 & 0.430 & 0.031 & 
 
 En la figura~\ref{fig:res_pr_n50} se comparan el valor de AP y su MCC correspondiente.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/pr_n50.pdf}
 \caption{Curvas de precisión-\textit{recall} de los ocho SLM con $N = 50$ frente al \textit{ground truth}.}
@@ -40,28 +40,28 @@ En la figura~\ref{fig:res_pr_n50} se comparan el valor de AP y su MCC correspond
 
 La prueba global rechazó la igualdad de los ocho modelos en las ocho métricas, con un valor $p$ ajustado menor que 0.001. Las comparaciones por pares muestran, sin embargo, que no todos los modelos se distinguen entre sí. El \textit{recall} es la métrica con menos diferencias: 14 de los 28 pares no fueron significativos, y Qwen3.5-9B no se distinguió en ella de Granite-4.1-3B, Gemma-3-4B, Ling-3.0-tiny ni Ministral-3-3B, con un valor $p$ ajustado de 1.0, ni de Phi-3.5-mini, con 0.057. En precisión, $F_1$, MCC y \textit{balanced accuracy}, los pares no significativos se concentraron entre los modelos de menor desempeño, y Granite-4.1-3B y Phi-3.5-mini tampoco se distinguieron en precisión, $F_1$ ni MCC. En AUC solo dos pares no fueron significativos, Ling-3.0-tiny frente a Granite-4.1-3B y Ministral-3-3B frente a Phi-3.5-mini, y en exactitud y especificidad todos lo fueron. En las comparaciones de Qwen3.5-9B con cada uno de los otros siete modelos, la diferencia fue significativa en precisión, $F_1$, MCC, \textit{balanced accuracy} y AUC, con un valor $p$ ajustado de 0.003, y el intervalo de confianza del 95\,\% de su MCC fue de 0.31 a 0.43. En las figuras~\ref{fig:res_n50_precision} a~\ref{fig:res_n50_balacc} se muestran, con sus intervalos de confianza del 95\,\%, las cuatro métricas en las que los modelos se distinguieron con mayor claridad; el \textit{recall} no se incluye porque la mitad de sus pares no fue significativa. En las cuatro figuras los modelos siguen el orden de su MCC.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_precision.pdf}
 \caption{Precisión de los ocho SLM con $N = 50$ (4\,463 lotes, 130 con error), ordenados por MCC. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, la precisión de un clasificador al azar (0.029). Qwen3.5-9B obtuvo la mayor precisión y se distinguió de los otros siete modelos, mientras que Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.).}
 \label{fig:res_n50_precision}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_f1.pdf}
 \caption{$F_1$ de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\%. Qwen3.5-9B obtuvo el mayor $F_1$ y se distinguió de los otros siete modelos, mientras que Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.).}
 \label{fig:res_n50_f1}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_mcc.pdf}
 \caption{MCC de los ocho SLM con $N = 50$. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el MCC de un clasificador al azar (0). Qwen3.5-9B obtuvo el mayor MCC y se distinguió de los otros siete modelos; Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.), y el intervalo de SmolLM2-1.7B-Instruct incluye el valor del azar.}
 \label{fig:res_n50_mcc}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_balacc.pdf}
 \caption{\textit{Balanced accuracy} de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el valor de un clasificador al azar (0.5). Qwen3.5-9B obtuvo el mayor valor, y el Llama-3.2-1B \textit{log-analyzer} y SmolLM2-1.7B-Instruct quedaron cerca del azar.}
@@ -74,7 +74,7 @@ Cuatro modelos dejaron lotes sin respuesta válida: Phi-3.5-mini, 2; Gemma-3-4B,
 
 El tiempo de cada ejecución completa con $N = 50$ se muestra en la tabla~\ref{tab:res_tiempos}. Los tiempos corresponden al reloj de cada ejecución y dependen del equipo y del motor de inferencia, por lo que no miden solo al modelo.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Tiempo de clasificación de los 4\,463 lotes con $N = 50$. El equipo corresponde a la tabla~\ref{tab:met_equipos}.}
 \label{tab:res_tiempos}
@@ -101,7 +101,7 @@ Gemma-3-4B & Equipo 1 & Transformers & 6.29 & 5.07 \\
 
 Con lotes de 30 y de 20 eventos, cada lote recibió la etiqueta del lote de 50 del \textit{ground truth} con el texto más parecido. Como control, con $N = 50$ el vecino de cada lote fue siempre el mismo lote y la evaluación reprodujo exactamente las métricas de la tabla~\ref{tab:res_n50}, y con lotes pequeños la etiqueta prestada coincidió en el 97.7\,\% de los lotes con la del lote de 50 que contiene los mismos eventos. La similitud del coseno con el vecino tuvo una mediana de 0.959 con $N = 30$ y de 0.947 con $N = 20$, pero fue menor en los lotes cuya referencia es un error. Las cifras de cada tamaño se comparan entre modelos del mismo tamaño. En la tabla~\ref{tab:res_n30_n20} se presentan las métricas principales con ambos tamaños.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Métricas de los SLM con $N = 30$ (7\,437 lotes, 176 con error) y $N = 20$ (11\,156 lotes, 227 con error) frente a la etiqueta del lote de 50 más parecido. Prec.: precisión; Bal. acc.: \textit{balanced accuracy}. AP al azar: 0.024 y 0.020.}
 \label{tab:res_n30_n20}
@@ -132,7 +132,7 @@ Los modelos difirieron en las ocho métricas con ambos tamaños, con un valor $p
 
 Las cifras de la sección anterior no indican si un modelo clasifica igual con menos contexto, porque cada tamaño se compara con una referencia distinta. Para medirlo, cada lote de 30 o de 20 eventos se comparó con la respuesta que el mismo modelo dio con $N = 50$ al lote de texto más parecido. Ese vecino fue el lote de 50 del que proviene el lote pequeño solo en el 8\,\% de los lotes con $N = 30$ y en el 5\,\% con $N = 20$; en el resto, fue un lote de contenido parecido de otra parte del corpus. En las tablas de esta sección, el kappa indica cuánto coincide cada modelo consigo mismo por encima de lo esperado por azar, y las dos últimas columnas muestran de qué lado está el desacuerdo: la proporción de repetidas baja cuando el modelo deja de marcar con el lote pequeño lo que marcaba con 50 eventos, y la de coincidentes, cuando marca lotes que con 50 eventos consideraba normales. En la tabla~\ref{tab:res_consistencia} se presentan los resultados con $N = 30$.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Consistencia de cada modelo con $N = 30$ frente a sus propias respuestas con $N = 50$ (7\,437 lotes). Alertas: lotes marcados como error; Repetidas: proporción de alertas de $N = 50$ que el modelo repite con el lote pequeño; Coincidentes: proporción de alertas del lote pequeño cuya referencia también era una alerta.}
 \label{tab:res_consistencia}
@@ -159,7 +159,7 @@ Llama-3.2-1B \textit{log-analyzer} & 129 & 429 & 0.03 & [0.00, 0.06] & 0.12 & 0.
 
 Con $N = 30$, el acuerdo superó al azar en todos los modelos, con un valor $p$ ajustado menor que 0.001, salvo el Llama-3.2-1B \textit{log-analyzer}, que lo superó con 0.007. Los modelos difirieron entre sí en las cuatro métricas de consistencia, con un valor $p$ ajustado menor que 0.001, y 24 de las 28 comparaciones por pares del kappa fueron significativas; no se distinguieron SmolLM2-1.7B-Instruct de Gemma-3-4B, ni Ling-3.0-tiny, Ministral-3-3B y el Llama-3.2-1B \textit{log-analyzer} entre sí. En la tabla~\ref{tab:res_consistencia_n20} se presentan los resultados con $N = 20$.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Consistencia de cada modelo con $N = 20$ frente a sus propias respuestas con $N = 50$ (11\,156 lotes). Las columnas son las de la tabla~\ref{tab:res_consistencia}.}
 \label{tab:res_consistencia_n20}
@@ -186,7 +186,7 @@ Llama-3.2-1B \textit{log-analyzer} & 116 & 3\,073 & 0.00 & [0.00, 0.01] & 0.33 &
 
 Con $N = 20$, el acuerdo superó al azar en seis modelos, con un valor $p$ ajustado menor que 0.001, pero no en Ministral-3-3B ni en el Llama-3.2-1B \textit{log-analyzer} (valores $p$ de 1.0 y 0.24). Los modelos también difirieron en las cuatro métricas, y como las 28 comparaciones por pares del kappa fueron significativas, el orden es estricto: Granite-4.1-3B, Phi-3.5-mini, Qwen3.5-9B, Gemma-3-4B, SmolLM2-1.7B-Instruct, Ling-3.0-tiny, Llama-3.2-1B \textit{log-analyzer} y Ministral-3-3B. Con ambos tamaños, los lotes pequeños multiplicaron las llamadas al modelo por 1.7 con $N = 30$ y por 2.5 con $N = 20$. En la figura~\ref{fig:res_kappa} se compara el kappa de cada modelo con ambos tamaños.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.89\textwidth]{figs/resultados/kappa_barras.pdf}
 \caption{Kappa de Cohen de cada modelo con $N = 30$ y $N = 20$ frente a sus propias respuestas con $N = 50$, con su valor al final de cada barra; las barras huecas indican un acuerdo que no superó al azar. Granite-4.1-3B, Phi-3.5-mini y Qwen3.5-9B mantuvieron casi el mismo kappa con ambos tamaños, el de Gemma-3-4B subió y el de SmolLM2-1.7B-Instruct bajó con $N = 20$, y Ling-3.0-tiny, Ministral-3-3B y el Llama-3.2-1B \textit{log-analyzer} quedaron cerca de 0. Los intervalos de confianza del 95\,\% se presentan en las tablas~\ref{tab:res_consistencia} y~\ref{tab:res_consistencia_n20}.}
@@ -197,7 +197,7 @@ Con $N = 20$, el acuerdo superó al azar en seis modelos, con un valor $p$ ajust
 
 Para evaluar el ajuste fino se comparó Qwen3.5-9B, el modelo con el mayor MCC en la evaluación con lotes de 50 eventos, con su versión ajustada con QLoRA. La comparación se hizo sobre los 892 lotes de la parte de prueba de la tabla~\ref{tab:met_particion}, de los cuales 29 contienen un error. Como esa proporción es del 3.3\,\%, la AP de un clasificador al azar en esta parte es 0.033, en lugar del 0.029 del corpus completo. En la tabla~\ref{tab:res_ajuste} se presentan los resultados de ambos modelos, con su respuesta directa y con el umbral sobre la probabilidad de error elegido en la validación.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Qwen3.5-9B base y ajustado sobre los 892 lotes de prueba (29 con error). Umbral: umbral sobre la probabilidad de error elegido en la validación (--: respuesta directa del modelo); FA: falsas alarmas; EO: errores omitidos; Bal. acc.: \textit{balanced accuracy}.}
 \label{tab:res_ajuste}
@@ -220,28 +220,28 @@ La prueba global rechazó la igualdad en precisión, $F_1$, exactitud, especific
 
 Entre el modelo base con umbral y el modelo base con su respuesta directa, la diferencia de MCC fue significativa, con un valor $p$ ajustado menor que 0.001. Entre el modelo ajustado y el modelo base con umbral, la diferencia de MCC no fue significativa (valor $p$ ajustado de 0.20), ni tampoco la de \textit{recall}. Los dos errores que el modelo ajustado siguió omitiendo también los omitió el modelo base con umbral. En las figuras~\ref{fig:res_ajuste_precision} a~\ref{fig:res_ajuste_mcc} se comparan las cuatro variantes con sus intervalos de confianza del 95\,\%, en una figura por métrica.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_precision.pdf}
 \caption{Precisión de Qwen3.5-9B base y ajustado, con su respuesta directa (círculos) y con el umbral elegido en la validación (rombos), sobre los 892 lotes de prueba (29 con error). Las barras son los intervalos de confianza del 95\,\%, y los corchetes indican el valor $p$ ajustado con Holm de la comparación del modelo ajustado con el base y con el base con umbral. El ajuste fino elevó la precisión de 0.20 a 0.96, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
 \label{fig:res_ajuste_precision}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_recall.pdf}
 \caption{\textit{Recall} de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\%. La prueba global no rechazó la igualdad del \textit{recall} entre las cuatro variantes, por lo que no se muestran comparaciones por pares.}
 \label{fig:res_ajuste_recall}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_f1.pdf}
 \caption{$F_1$ de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. El ajuste fino elevó el $F_1$ de 0.33 a 0.95, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
 \label{fig:res_ajuste_f1}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_mcc.pdf}
 \caption{MCC de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. El ajuste fino elevó el MCC de 0.41 a 0.95, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
@@ -250,7 +250,7 @@ Entre el modelo base con umbral y el modelo base con su respuesta directa, la di
 
 La AP de ambos modelos es casi igual, y sus curvas de precisión-\textit{recall} prácticamente se superponen, como se observa en la figura~\ref{fig:res_pr_ajuste}.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.8\textwidth]{figs/resultados/pr_ajuste.pdf}
 \caption{Curvas de precisión-\textit{recall} de Qwen3.5-9B base y ajustado sobre los lotes de prueba. Los círculos marcan la respuesta directa de cada modelo y los rombos, su variante con umbral.}
@@ -265,7 +265,7 @@ En la simulación, el \textit{pipeline} completo leyó por HTTP un flujo de 4\,5
 
 En las tablas~\ref{tab:res_sim_deteccion} y~\ref{tab:res_sim_deteccion_ft} se compara, para cada método de caché y umbral, cuántos incidentes detectó cada modelo, cuántas falsas alarmas emitió y qué parte de los lotes llegó al SLM, en el modo de velocidad máxima. La primera fila, sin caché, es la referencia. La columna de omitidos en caché cuenta los incidentes no detectados cuyo lote respondió la caché sin consultar al SLM; no todos son pérdidas causadas por la caché, porque el SLM solo tampoco detecta algunos de esos lotes, y lo que la caché cuesta en realidad es la diferencia de incidentes detectados respecto de la primera fila. Los intervalos de Wilson del 95\,\% de la detección con el SLM solo fueron de 91.1\,\% a 97.1\,\% con el modelo base y de 88.9\,\% a 95.7\,\% con el ajustado.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Detección en el flujo completo con el modelo base (4\,549 lotes, 216 incidentes), velocidad máxima. Omitidos en caché: incidentes no detectados cuyo lote respondió la caché sin consultar al SLM; FA: falsas alarmas; Bal. acc.: \textit{balanced accuracy}; Uso SLM: lotes enviados al modelo.}
 \label{tab:res_sim_deteccion}
@@ -303,7 +303,7 @@ Vía rápida & exacta & 206 & 5 & 440 & 0.32 & 0.954 & 0.926 & 0.52 & 39.5 \\
 
 Con el modelo ajustado, el mismo flujo y los mismos métodos dan el resultado de la tabla~\ref{tab:res_sim_deteccion_ft}.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Detección en el flujo completo con el modelo ajustado, en las mismas condiciones. Las columnas son las de la tabla~\ref{tab:res_sim_deteccion}.}
 \label{tab:res_sim_deteccion_ft}
@@ -341,7 +341,7 @@ Vía rápida & exacta & 201 & 7 & 54 & 0.79 & 0.931 & 0.959 & 0.85 & 39.5 \\
 
 En la figura~\ref{fig:res_sim_fa_mejores} se muestra cómo se acumularon las falsas alarmas a lo largo del flujo con cada método en su mejor configuración, que es la de mayor MCC en ambas tablas, o la de menor uso del SLM en caso de empate, y resultó la misma con los dos modelos: la caché por lote de 0.99, la caché por evento de 0.85 y la vía rápida exacta.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/sim_fa_mejores.pdf}
 \caption{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su mejor configuración, con el modelo base y con el ajustado; la línea punteada corresponde al SLM solo y la escala difiere entre paneles. Con el modelo base, la caché por evento de 0.85 terminó con 45 falsas alarmas frente a 520 con el SLM solo, mientras que la caché por lote y la vía rápida terminaron con 499 y 440. Con el modelo ajustado, la caché por evento y la caché por lote se mantuvieron cerca del SLM solo (4 y 8 frente a 7), y la vía rápida acumuló 54.}
@@ -352,7 +352,7 @@ En la figura~\ref{fig:res_sim_fa_mejores} se muestra cómo se acumularon las fal
 
 El flujo recorre todo el corpus, de modo que 129 de los 216 incidentes y 616 lotes normales fueron ejemplos de entrenamiento del modelo ajustado. Por ello, la comparación entre ambos modelos se calificó solo sobre los 912 lotes del flujo cuyo lote de origen pertenece a la parte de prueba, que contienen 49 incidentes. En la tabla~\ref{tab:res_sim_prueba} se presentan las configuraciones principales.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Modelo base y ajustado sobre los 912 lotes de prueba del flujo (49 incidentes). Det.: incidentes detectados; FA: falsas alarmas; Bal. acc.: \textit{balanced accuracy}; Uso SLM: lotes enviados al modelo.}
 \label{tab:res_sim_prueba}
@@ -387,7 +387,7 @@ Sobre el flujo completo, las diferencias tuvieron la misma dirección en todas l
 
 A medida que la caché guarda vectores o claves, más lotes pueden resolverse sin el SLM. En la figura~\ref{fig:res_sim_crecimiento} se muestra, para cada método, el porcentaje de lotes enviados al SLM en cada ventana de 200 lotes a medida que avanza el flujo, con un panel por modelo; la línea superior es el SLM solo, que analiza todos los lotes.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/uso_slm_flujo.pdf}
 \caption{Porcentaje de lotes enviados al SLM por ventanas de 200 lotes a lo largo del flujo, con el modelo base y con el ajustado.}
@@ -402,7 +402,7 @@ La detección también se comparó entre la primera y la segunda aparición del 
 
 El tiempo de respuesta del \textit{pipeline} es lo que pasa desde que llega el primer evento de un lote hasta que el lote queda clasificado y, si contiene un error, se envía su alerta; en un lote con error, ese tiempo es la latencia de detección. Se compone de dos partes de naturaleza distinta. La primera es el llenado del lote, que depende del tráfico del servicio, porque el lote se cierra solo al llegar su evento 50. La segunda es el retardo del \textit{pipeline}, desde que el lote se cierra hasta que se clasifica, que incluye la espera en cola y el análisis por la caché o por el SLM, más el envío de la alerta cuando el lote tiene un error. En la tabla~\ref{tab:res_sim_retardo} se presentan ambas partes con el modelo ajustado y la caché por evento de 0.90. Para cada etapa se indican la mediana y el percentil 95 (P95), que es el tiempo que no superó el 95\,\% de los lotes, y la columna de lotes indica qué porcentaje de ellos pasó por esa etapa. El llenado se calculó con las marcas de tiempo reales de los 223\,104 eventos, agrupados de 50 en 50, por lo que no depende del modelo, y la espera hasta que el modelo queda libre se estimó con el modelo de colas y ese mismo tráfico; las etapas de análisis y de envío se midieron en la simulación, en el equipo 1. Con el modelo base, que corrió en el equipo 2, el análisis por el SLM tomó una mediana de 7.3~segundos, también del orden de segundos; los tiempos de ambos modelos no se comparan entre sí, porque corrieron en equipos distintos.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Tiempo de respuesta por etapa con el modelo ajustado y la caché por evento de 0.90, en segundos.}
 \label{tab:res_sim_retardo}
@@ -429,7 +429,7 @@ El retardo del \textit{pipeline} fue de segundos. La mayoría de los lotes se re
 
 El llenado del lote, en cambio, varió de alrededor de un minuto a varias horas según el momento del día, como se muestra en la figura~\ref{fig:res_latencia_hora}. Como el lote se cierra al llegar su evento 50, cuanto menos eventos llegan por hora, más tarda en completarse. El tráfico del servicio se concentró de lunes a viernes entre las 8 y las 17~horas, con 690 a 1\,880 eventos por hora en promedio, y en ese horario un lote se llenó en una mediana de 1 a 2~minutos; el valor más alto de ese rango corresponde a las 13 y 14~horas, cuando el tráfico bajó a entre 690 y 950 eventos por hora. Desde las 18~horas el tráfico cayó a entre 100 y 250 eventos por hora y la mediana del llenado subió a entre 6 y 16~minutos, y de madrugada, con 40 a 90 eventos por hora, a entre 20 y 56~minutos. Los fines de semana se registraron muy pocos eventos, de modo que sus 120 lotes tardaron una mediana de 30~minutos en llenarse, frente a 1.2~minutos los 4\,342 lotes de días laborables, y el lote más lento tardó unas 9~horas. Con el ritmo promedio de 0.179 eventos por segundo, un lote se llenaría en unos 4.7~minutos.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.9\textwidth]{figs/resultados/latencia_por_hora.pdf}
 \caption{Tráfico de logs y tiempo de llenado del lote de 50 eventos según la hora del día (hora local del servicio). Arriba, eventos promedio por hora; abajo, tiempo de llenado de los lotes según la hora de llegada de su primer evento, en escala logarítmica, con su mediana. El área sombreada marca el horario laboral (8 a 17~horas) y la línea discontinua, el llenado con el ritmo promedio del servicio.}
@@ -441,7 +441,7 @@ La capacidad del \textit{pipeline} es el ritmo de llegada que puede atender sin 
 Estas mediciones a ritmo fijo sirvieron también para validar el modelo de colas. Con el SLM solo, el modelo predijo una latencia mediana de 1\,848~segundos frente a los 1\,777 medidos, un error del 3.8\,\%. Con la caché por evento exacta predijo 68.8~segundos frente a 30.6: a ese ritmo el equipo estuvo ocupado el 91\,\% del tiempo, y con tan poco tiempo libre la espera en cola cambia mucho ante diferencias pequeñas en el tiempo de proceso, como la que hubo entre los tiempos usados por el modelo, medidos en el modo de velocidad máxima, y los del modo de ritmo fijo (mediana de 5.10 frente a 4.86~segundos por lote del SLM). Con el modelo de colas a ritmos constantes, cuyos resultados se muestran en la figura~\ref{fig:res_sim_latencia}, el SLM solo se volvió inestable por encima de unos 9 eventos por segundo con el base y de unos 18 con el ajustado, mientras que con la caché por evento con similitud ambos modelos se mantuvieron estables hasta 30 eventos por segundo, el ajustado con los umbrales de 0.85 a 0.99 y el base con los de 0.85 a 0.97.
 
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/sim_latencia.pdf}
 \caption{Latencia mediana en función del ritmo de llegada de eventos. Modelo de colas con los tiempos de proceso limitados a 30~segundos; las cruces marcan los ritmos en que la cola crece sin límite.}
@@ -452,7 +452,7 @@ Estas mediciones a ritmo fijo sirvieron también para validar el modelo de colas
 
 La calidad de las recomendaciones no se evaluó de forma cuantitativa, y en la simulación las alertas se registraron en un archivo, sin enviarse a Slack. En la figura~\ref{fig:res_recomendacion} se muestra un ejemplo de una alerta y de la recomendación generada para un lote con error del \textit{ground truth}. El modelo ajustado escribió una descripción del error en todas sus alertas, pero dejó de proponer una acción, porque ese campo iba vacío en los ejemplos de entrenamiento; la causa probable y la acción sugerida siguen a cargo del recomendador.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/SlackWarning.png}\\[0.2cm]
 \small (a) Alertas en el canal de Slack.\\[0.3cm]

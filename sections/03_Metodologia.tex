@@ -10,7 +10,7 @@ El sistema funciona como una cadena de etapas por la que pasa cada evento de log
 
 La primera parte es la construcción del \textit{ground truth}, la referencia de qué lotes contienen un error, realizada una sola vez sobre el corpus histórico: el prefiltro y el enmascarado reducen los eventos, que quedan agrupados en lotes de 50; tres LLM votan sobre cada lote, y dos desarrolladores de la DTIC revisan una muestra y fijan un criterio que después se propaga al resto. La segunda parte es el \textit{pipeline} de detección: lee los eventos de los archivos o de un flujo en vivo, les aplica el mismo prefiltro y enmascarado, los agrupa en lotes y envía cada lote a un SLM, que responde si contiene un error; opcionalmente, una caché semántica reutiliza la respuesta cuando el lote o sus eventos ya pasaron antes por el modelo. Los lotes con error disparan una alerta, un modelo separado redacta una recomendación y un \textit{dashboard} muestra el estado de la ejecución. La tercera parte reúne los procesos que dependen del \textit{ground truth}: el ajuste fino, que produce un adaptador para el SLM; la evaluación por lotes, que compara las respuestas del \textit{pipeline} con la referencia, y la simulación en flujo continuo, que entrega al \textit{pipeline} un flujo con lotes con error inyectados.
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/arquitectura_pipeline.pdf}
 \caption{Diseño general del sistema: construcción del \textit{ground truth} (izquierda), \textit{pipeline} de detección (centro), y ajuste fino y evaluación (derecha). El borde discontinuo indica un componente opcional.}
@@ -23,7 +23,7 @@ El sistema tuvo dos usos. En la evaluación por lotes, el \textit{pipeline} reco
 
 El desarrollo y la experimentación se repartieron entre dos equipos con tarjetas gráficas de fabricantes distintos, y por eso el \textit{pipeline} admite tanto la plataforma ROCm de AMD como CUDA de NVIDIA. Únicamente el ajuste fino corrió en un servidor facilitado por la DTIC, debido al alto costo computacional de reentrenar un modelo en equipos personales. La tabla~\ref{tab:met_equipos} describe los tres equipos.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Equipos utilizados en el desarrollo y la experimentación.}
 \label{tab:met_equipos}
@@ -65,7 +65,7 @@ La unidad de análisis es el lote de $N$ eventos consecutivos ya filtrados. El t
 
 Como todos los modelos deben recibir el mismo $N$, el tamaño máximo lo fija el modelo con la ventana de contexto más pequeña: SmolLM2-1.7B-Instruct, con 8\,192 \textit{tokens}. El resto de los modelos dispone de ventanas mucho mayores, así que esta restricción solo afecta a SmolLM2-1.7B-Instruct. Para comprobar ese límite, una prueba con $N = 70$ sobre los mismos 7\,000 primeros eventos del corpus, que forman 140 lotes con $N = 50$ y 100 con $N = 70$, evaluó tres modelos de la matriz en el equipo con 8~GB de memoria de GPU. La prueba midió únicamente si los modelos podían responder en el formato esperado, y no la calidad de su detección. La tabla~\ref{tab:met_n70} muestra los resultados; los \textit{tokens} incluyen la entrada y la salida de cada llamada.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Prueba de viabilidad con $N = 50$ y $N = 70$ sobre los primeros 7\,000 eventos.}
 \label{tab:met_n70}
@@ -91,7 +91,7 @@ Con $N = 70$, el lote mediano de SmolLM2-1.7B-Instruct ocupó 7\,625 \textit{tok
 
 En la primera etapa, tres LLM locales de 7\,000 a 8\,000 millones de parámetros y de familias distintas, Qwen2.5-7B, Llama3.1-8B y Mistral-7B, servidos con Ollama, votaron por separado sobre cada uno de los 4\,463 lotes de 50 eventos. Cada modelo recibió el lote como una lista numerada y devolvió un veredicto único en JSON con tres campos: si el lote contiene un error, los índices de las líneas que lo justifican y una frase de razonamiento. Un lote contaba como error si contenía al menos un evento erróneo, y un lote sin respuesta válida quedaba sin etiqueta, en lugar de asumirlo normal, para no sesgar el voto. Los modelos usaron cuantización Q4\_K\_M, temperatura 0, una ventana de contexto de 12\,288 \textit{tokens}, un máximo de 300 \textit{tokens} de respuesta y tres reintentos; ningún lote quedó truncado. El Anexo~\ref{ap:prompt_votacion} incluye el \textit{prompt} completo, y la tabla~\ref{tab:met_votos} resume la votación.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Votación de los tres LLM sobre los 4\,463 lotes de 50 eventos.}
 \label{tab:met_votos}
@@ -116,7 +116,7 @@ El consenso corresponde a la mayoría estricta sobre los votos válidos: al meno
 
 El consenso de los LLM podía equivocarse, así que el trabajo lo contrastó con el juicio de dos desarrolladores de la DTIC. Como revisar los 4\,463 lotes no era viable, los desarrolladores revisaron una muestra de 220, alrededor del 5\,\% del total, elegida de forma que incluyera lotes de los tres resultados posibles de la votación. Para ello, los lotes quedaron separados primero en tres grupos, llamados estratos, según cuántos modelos los habían marcado como error: error unánime, si los tres votaron error (1\,203 lotes); desacuerdo, si lo hicieron uno o dos (324), y normal unánime, si no lo hizo ninguno (2\,936). Después, un sorteo con un generador de números aleatorios de semilla fija (42) eligió 88 lotes del primer estrato, 88 del segundo y 44 del tercero; la semilla permite volver a obtener la misma muestra. El reparto no es proporcional al tamaño de los estratos: si lo fuera, la muestra tendría solo unos 16 lotes de desacuerdo, el estrato en el que los modelos no coinciden, y 145 de los 220 serían lotes que ningún modelo marcó. La figura~\ref{fig:met_muestra} muestra cómo quedó formada la muestra.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \input{figs/metodologia/muestra_estratificada}
 \caption{Muestra estratificada de 220 lotes para la revisión experta. La altura de cada bloque es proporcional a su número de lotes.}
@@ -127,7 +127,7 @@ Cada revisor recibió la mitad de la muestra, 110 lotes con 44 de error unánime
 
 Entre los dos contradijeron al consenso en 33 de los 88 lotes de error unánime (37.5\,\%), en 24 de los 88 de desacuerdo (27.3\,\%) y en ninguno de los 44 de normal unánime, con el mismo patrón en ambas mitades (16 y 17 de sus 44 lotes de error unánime): los modelos marcaban como error condiciones que la institución considera normales, como el rechazo de una contraseña por la política de seguridad o la búsqueda de un usuario que no existe. Por ello, los revisores proporcionaron el criterio operativo de la tabla~\ref{tab:met_criterio}, que distingue las fallas del sistema de las condiciones funcionales que el servicio maneja correctamente.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Criterio operativo de error acordado por los revisores.}
 \label{tab:met_criterio}
@@ -158,7 +158,7 @@ Si ninguna regla aplicaba, el lote no recibía el voto de los LLM, sino que pasa
 
 El resultado es una etiqueta para cada uno de los 4\,463 lotes; la tabla~\ref{tab:met_origen} muestra el origen de las etiquetas. Los 130 lotes con error (2.9\,\%) provienen solo de la revisión directa (39) y de las reglas de error (91); la similitud con lotes revisados únicamente asignó etiquetas normales. Frente al consenso de los LLM, los expertos eliminaron 1\,241 de sus 1\,370 positivos y añadieron un error nuevo, y ambas referencias coinciden solo en el 72.2\,\% de los lotes. Esta etiqueta, denominada \texttt{final\_is\_error}, es la referencia de todas las evaluaciones del trabajo.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Origen de las etiquetas del \textit{ground truth} final por lote ($N=50$).}
 \label{tab:met_origen}
@@ -203,7 +203,7 @@ Los modelos pequeños no siempre respetan el formato pedido, así que el \textit
 
 Para el clasificador, el trabajo seleccionó ocho SLM, de 1\,000 a 9\,000 millones de parámetros y de familias y desarrolladores distintos. El criterio de selección fue que fueran SLM capaces de ejecutarse de forma local con requerimientos acotados de memoria de video (VRAM), para que pudieran funcionar en equipos con una sola tarjeta gráfica. La tabla~\ref{tab:met_modelos} lista los modelos, el motor con que corrió cada uno, su formato y la memoria de video que requirieron.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Modelos evaluados como clasificadores y memoria de video requerida.}
 \label{tab:met_modelos}
@@ -241,7 +241,7 @@ El modelo Qwen3-Embedding-0.6B convierte los textos en vectores \cite{zhang2025_
 
 La caché por lote trata cada lote como un solo texto. El modelo de \textit{embeddings} convierte los 50 eventos del lote en un único vector, y la caché busca el lote guardado más parecido mediante la similitud del coseno, que compara la dirección de dos vectores sin considerar su magnitud. Si la similitud supera el umbral, la caché reutiliza la respuesta de ese lote, sea normal o de error, sin llamar al SLM; si no lo supera, el SLM analiza el lote y la caché lo guarda junto con su respuesta. En el ejemplo, el lote 1 encuentra la caché vacía, pasa al SLM y queda guardado como normal, y el lote 3, con los mismos eventos, recibe esa respuesta sin consultar al modelo, como se muestra en la figura~\ref{fig:met_cache_lote}. El lote 2 también se parece al lote 1, aunque incluye el evento C, y que reutilice su respuesta o pase al SLM depende del umbral. Como la comparación abarca el lote entero, esta variante no registra qué eventos motivaron cada respuesta.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/cache_lote.pdf}
 \caption{Caché por lote en el ejemplo: el lote 3 completo se convierte en un solo vector, que se compara con el del lote 1, guardado con la respuesta normal del SLM.}
@@ -254,7 +254,7 @@ La caché por evento, en cambio, guarda un estado para cada evento en lugar de p
 
 En el ejemplo, el lote 1 deja a A y B como normales conocidos. El lote 2 contiene un evento desconocido, C, y va al SLM; como este lo marca como error, C queda como sospechoso, según se muestra en la figura~\ref{fig:met_cache_evento_ejemplo}. El lote 3, formado solo por A y B, se resuelve como normal sin llamar al SLM, mientras que el lote 4 vuelve al modelo porque contiene a C.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/cache_evento_ejemplo.pdf}
 \caption{Caché por evento en el ejemplo, variante por similitud: A y B se encuentran por su clave exacta; C es nuevo, solo él pasa al modelo de \textit{embeddings} y, sin un evento parecido, queda desconocido. El lote va al SLM: si responde normal, C pasa a normal; si responde error, solo C pasa a sospechoso y A y B siguen como normales.}
@@ -267,7 +267,7 @@ Esta caché tiene dos variantes, que difieren en cómo reconocen un evento ya vi
 
 La vía rápida añade a la caché por evento una regla para emitir alertas. Si un lote no tiene eventos desconocidos y contiene al menos uno sospechoso, la alerta sale directamente, sin llamar al SLM; un evento desconocido, en cambio, sigue enviando el lote al modelo. En el ejemplo, el lote 4 recibe la alerta de inmediato, porque A es normal conocido y C es sospechoso, como se muestra en la figura~\ref{fig:met_via_rapida}. La simulación probó esta regla en su variante exacta y con los umbrales de similitud de 0.99 y 0.995, elegidos como se explica a continuación.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/via_rapida.pdf}
 \caption{Vía rápida en el ejemplo: el lote 4 no tiene eventos desconocidos y contiene uno sospechoso, por lo que se alerta sin consultar al SLM.}
@@ -286,7 +286,7 @@ Una evaluación preliminar de los SLM mostró que detectaban los errores reales,
 
 Los datos son los lotes de 50 eventos con su etiqueta \texttt{final\_is\_error}, presentados con el mismo \textit{prompt} y el mismo formato de respuesta JSON que usa el \textit{pipeline}. El corpus quedó dividido en el tiempo, por la posición de los lotes, con un lote de separación entre partes, para que la prueba simulara datos futuros y ningún texto de un lote de prueba apareciera en el entrenamiento. La tabla~\ref{tab:met_particion} muestra la partición.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Partición temporal del corpus para el ajuste fino.}
 \label{tab:met_particion}
@@ -320,7 +320,7 @@ La detección se complementa con los mecanismos que llevan el resultado a las pe
 
 El \textit{dashboard} es una interfaz web propia que sigue una ejecución en vivo y muestra su estado, las métricas, los lotes fallidos, las alertas y las recomendaciones. También permite inyectar errores simulados en un \textit{pipeline} en ejecución: antes de cada lote, el \textit{pipeline} agrega los errores pendientes en posiciones aleatorias, con la marca de tiempo y el hilo de un evento vecino, y registra si el lote que los contiene fue detectado. La figura~\ref{fig:met_dashboard} muestra su interfaz.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/dashboardExecution.png}
 \caption{Interfaz del \textit{dashboard} durante una ejecución en flujo continuo con Qwen3.5-9B: estado de la ejecución, métricas de errores, tiempos por lote, caché, modelos en uso y últimos lotes procesados.}
@@ -329,7 +329,7 @@ El \textit{dashboard} es una interfaz web propia que sigue una ejecución en viv
 
 En la figura~\ref{fig:met_slack} se muestran las alertas que recibió el canal de Slack en esa misma ejecución, precedidas por el aviso de inicio del \textit{pipeline}.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/slackMessage.png}
 \caption{Alertas ``Error detectado'' enviadas a Slack, con el modelo, la ejecución, el lote, la probabilidad de error y el origen de los eventos.}
@@ -344,7 +344,7 @@ La evaluación buscó responder tres preguntas: qué modelo detecta mejor los er
 
 Cada lote del modelo fue comparado con el lote correspondiente del \textit{ground truth} para calcular la precisión, el \textit{recall}, el $F_1$, la exactitud, la \textit{balanced accuracy}, la especificidad, el MCC y el AUC de la curva ROC, junto con las matrices de confusión y las curvas ROC y de precisión-\textit{recall}. La curva de precisión-\textit{recall} recorre todos los umbrales sobre la probabilidad de error, y su resumen es la AP, cuya referencia es la de un clasificador al azar, igual a la proporción de errores (0.029 con $N = 50$). Como solo el 2.9\,\% de los lotes son errores, la exactitud resulta engañosa, y los criterios principales fueron el MCC, la \textit{balanced accuracy} y la precisión \cite{chicco2020_mcc}.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.75\textwidth]{figs/metodologia/curva_pr_ejemplo.jpeg}
 \caption{Ejemplo de curva de precisión-\textit{recall} (Ling-3.0-tiny, $N = 50$), con su precisión promedio (AP = 0.553) y la referencia del clasificador al azar, igual a la proporción de errores (0.029).}
@@ -374,7 +374,7 @@ El modelo ajustado y el modelo base fueron comparados solo sobre los 892 lotes d
 
 La evaluación por lotes mide la capacidad del modelo para clasificar, pero no cómo se comporta el sistema completo cuando los logs llegan en tiempo real. Para comprobarlo, la simulación inyectó errores reales del \textit{ground truth} en un flujo de logs que el \textit{pipeline} analizó en tiempo real, y midió la tasa de detección, la latencia desde que el error aparece hasta que sale la alerta y las falsas alarmas. La prueba permite verificar si, a medida que crece la base de \textit{embeddings}, el sistema depende menos del SLM para detectar los errores más rápido, y cuánto mejora el flujo con el SLM ajustado. La figura~\ref{fig:met_simulacion} muestra el esquema del experimento.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/simulacion.pdf}
 \caption{Esquema de la simulación en flujo continuo.}

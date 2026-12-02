@@ -18,7 +18,7 @@ Una alternativa más simple que el \textit{parsing} completo consiste en sustitu
 \tema{Agrupación en ventanas}
 Muchos errores solo se reconocen al observar varios eventos juntos, por lo que los registros se agrupan antes de analizarlos. La agrupación puede hacerse por un identificador de sesión, que reúne los eventos de una misma operación, o por la marca de tiempo; en este último caso, la ventana fija divide el registro ordenado en intervalos consecutivos de igual tamaño, y la ventana deslizante permite que dos ventanas consecutivas se solapen según un tamaño y un paso de avance \cite{he2021_survey}. El tamaño de la ventana también puede medirse en número de eventos \cite{lim2025_logadreft}; por ejemplo, con una ventana fija de cincuenta eventos, el primer grupo reúne los eventos 1 a 50, el segundo los eventos 51 a 100, y así sucesivamente. En la figura~\ref{fig:ant_preprocesamiento} se resume el proceso completo con un ejemplo de ocho eventos agrupados en ventanas de cuatro.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \input{figs/antecedentes/preprocesamiento_logs}
 \caption{Ejemplo de preprocesamiento de logs: (a) eventos crudos con sus campos, (b) eventos con las partes variables enmascaradas y (c) agrupación en ventanas fijas de cuatro eventos.}
@@ -88,7 +88,7 @@ Un modelo cuantizado almacena sus pesos y, en algunos casos, sus activaciones co
 
 Combina LoRA con la cuantización. El modelo base se carga congelado y cuantizado a 4 bits, y los gradientes se propagan a través de él hacia los adaptadores LoRA, que sí se entrenan en mayor precisión. Para reducir la memoria sin perder rendimiento introduce un tipo de dato de 4 bits ajustado a pesos con distribución normal (NormalFloat de 4 bits, NF4), una doble cuantización de las constantes de escala y optimizadores paginados que absorben los picos de memoria \cite{dettmers2023_qlora}. Con esta técnica es posible ajustar en una sola GPU modelos que, en 16 bits, no cabrían en su memoria. En la figura~\ref{fig:ant_lora} se comparan ambos esquemas: en los dos, el modelo base permanece congelado y solo se entrena el adaptador, y en QLoRA el modelo base, además, se almacena cuantizado a 4 bits.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \input{figs/antecedentes/lora_qlora}
 \caption[Esquema de (a) LoRA y (b) QLoRA.]{Esquema de (a) LoRA y (b) QLoRA. La entrada pasa por el modelo base congelado y por el adaptador, formado por las matrices $A$ y $B$, y sus salidas se suman; solo el adaptador se entrena. Adaptado de \cite{hu2022_lora}.}
@@ -212,7 +212,7 @@ Una caché exacta solo reutiliza una respuesta cuando la entrada coincide carác
 
 El umbral de similitud es la decisión central de la caché y tiene un compromiso inevitable. Un umbral alto produce menos aciertos, pero cada acierto es más fiable; un umbral bajo ahorra más llamadas, pero aumenta el riesgo de devolver la respuesta de una entrada que solo se parecía a la nueva \cite{ak2025_siu}. En la figura~\ref{fig:ant_cache} se ilustra este compromiso con un ejemplo. La caché puede ir más allá de devolver respuestas: las respuestas almacenadas pueden entrenar un modelo local barato, y criterios de confianza, como la entropía de su predicción o la distancia a los vecinos guardados, deciden en cada caso si basta su respuesta o hay que consultar al modelo costoso \cite{stogiannidis2023_cache}.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \input{figs/antecedentes/cache_semantica}
 \caption{Efecto del umbral de similitud en una caché semántica, con valores ilustrativos. El cono de cada umbral reúne los vectores cuya similitud del coseno con la entrada nueva lo supera; el ángulo de $20^\circ$ entre la entrada nueva y la guardada equivale a una similitud de 0.94.}
@@ -249,7 +249,7 @@ Cada experimento parte de una hipótesis sobre el comportamiento normal del sist
 \tema{Ejemplo de evaluación en un flujo continuo}
 En la figura~\ref{fig:ant_inyeccion} se inyecta en un flujo de logs la línea \texttt{ERROR Base de datos caída} a las 10:00:08. El detector agrupa los eventos en ventanas de 5 segundos y clasifica cada una al cerrarse: la ventana 1 resulta normal, y la ventana 2, que contiene la falla, resulta error, por lo que se emite una alerta a las 10:00:10.5. Como el instante de la falla es conocido, la latencia de detección es la diferencia entre ambos momentos, 2.5 segundos. Si la ventana 2 se hubiera clasificado como normal, la falla contaría como no detectada, y una alerta en una ventana sin falla inyectada contaría como falsa alarma; al repetir el experimento con muchas fallas se estiman así el \textit{recall}, las falsas alarmas y la latencia del detector.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
 \input{figs/antecedentes/inyeccion_errores}
 \caption{Ejemplo de una falla inyectada en un flujo de logs, su detección y la latencia de detección.}
