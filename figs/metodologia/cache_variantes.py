@@ -1,39 +1,40 @@
-"""Figuras de la sección Caché semántica: una por variante, sobre el ejemplo del texto.
+"""Figuras de la sección Caché semántica, con lotes reales del flujo de la simulación.
 
-  cache_lote.pdf            — lote 3: el lote completo pasa al modelo de embeddings como un solo vector
-                              y se compara con el del lote 1, guardado como normal.
-  cache_evento_ejemplo.pdf  — lote 2, variante por similitud: A y B se encuentran por su clave exacta;
-                              C es nuevo, solo él pasa al modelo de embeddings, no tiene un evento
-                              parecido y queda desconocido; el lote va al SLM y C queda sospechoso.
-  via_rapida.pdf            — lote 4: A normal y C sospechoso, sin desconocidos: alerta sin el SLM.
+Los casos provienen de la simulación con Qwen3.5-9B base (experimento
+qwen35_stream_qwen3emb06b_batchinj) y se obtuvieron con cache_casos_reales.py, que reconstruye el
+flujo y repite la lógica de la caché sobre las respuestas registradas del SLM (0 discrepancias de ruta
+frente a los registros de las ejecuciones event_exact y fastpath_exact; similitudes iguales a las
+registradas en batch_0.99). Los lotes se resumen por tipo de evento enmascarado; los correos de los
+usuarios se omiten.
+
+  cache_lote.pdf            — caché por lote (umbral 0.99): lote 10 ~ lote 9 (0.994, reutiliza normal);
+                              lote 11 ~ lote 7 (0.977, va al SLM).
+  cache_evento_ejemplo.pdf  — caché por evento (variante exacta): lotes 12, 13 y 22 (este último, con un error).
+  via_rapida.pdf            — vía rápida (variante exacta): lote 591, alerta sin el SLM.
 
 Se dibujan al ancho de texto (6.3 pulgadas) para que las fuentes no se reduzcan.
 Uso (desde slm-pipeline-thesis/):
-  ../Tesis/scripts/.venv/bin/python figs/metodologia/cache_variantes.py
+  ../Tesis/TesisPipelineDev/scripts/.venv/bin/python figs/metodologia/cache_variantes.py
 """
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
 from matplotlib.transforms import Bbox
 
 OUT = Path(__file__).parent
 W = 6.3
-FS, FS_S = 7.5, 6.8
+FS, FS_S, FS_M = 7.5, 6.8, 6.0
 INK, INK2, GRID = "#191919", "#555555", "#c8c8c8"
 BLUE, ORANGE, GRAY, LIGHT = "#257de0", "#e0601e", "#8c8c8c", "#f4f4f4"
-LINES = {"A": "Completed 200 OK", "B": "Mapped to AdController", "C": "Failed to complete request"}
-EV_FILL = {"A": "#eef3fb", "B": "#eef3fb", "C": "#fde9df"}
-EV_EDGE = {"A": BLUE, "B": BLUE, "C": ORANGE}
-SHADES = ["#f2f2f2", "#dbe8f9", "#b9d3f3", "#92bbec", "#6aa2e5", "#448add", "#257de0"]
-VEC = [3, 1, 4, 1, 5, 2, 6, 5]
-LINE_H = 0.22
+BLUE_BG, ORANGE_BG = "#eef3fb", "#fde9df"
+MONO = "DejaVu Sans Mono"
 
 
 def canvas(h):
-    plt.rcParams.update({"font.family": "DejaVu Sans"})
+    plt.rcParams.update({"font.family": "DejaVu Sans", "pdf.fonttype": 42})
     fig = plt.figure(figsize=(W, h))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
@@ -42,128 +43,142 @@ def canvas(h):
     return fig, ax
 
 
-def save(fig, name, y_min):
-    """PDF y PNG, recortando el margen vacío por debajo de ``y_min`` (pulgadas)."""
-    h = fig.get_figheight()
-    for ext, kw in (("pdf", {}), ("png", {"dpi": 200})):
-        fig.savefig(OUT / f"{name}.{ext}", bbox_inches=Bbox([[0, y_min], [W, h]]), **kw)
+def save(fig, name, y_min=0.0):
+    """Vectorial (PDF, que usa la tesis, y SVG) y PNG de vista previa, con un margen para no cortar los bordes."""
+    for ext, kw in (("pdf", {}), ("svg", {}), ("png", {"dpi": 300})):
+        fig.savefig(OUT / f"{name}.{ext}", bbox_inches="tight", pad_inches=0.04, **kw)
+    plt.close(fig)
+
+
+def rbox(ax, x, y, w, h, fc="white", ec=GRID, lw=0.9):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.05", fc=fc, ec=ec, lw=lw))
 
 
 def box(ax, x, y, w, h, text, fc=LIGHT, ec=GRID, fs=FS, bold=True):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.06", fc=fc, ec=ec, lw=0.9))
+    rbox(ax, x, y, w, h, fc, ec)
     ax.text(x + w / 2, y + h / 2, text, fontsize=fs, ha="center", va="center", color=INK,
             fontweight="bold" if bold else "normal", linespacing=1.2)
 
 
-def arrow(ax, x0, y0, x1, y1, label=None, below=False):
-    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=8, color=INK2, lw=0.9))
+def arrow(ax, x0, y0, x1, y1, label=None, color=INK2):
+    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=8, color=color, lw=0.9))
     if label:
-        y = min(y0, y1) - 0.05 if below else max(y0, y1) + 0.05
-        ax.text((x0 + x1) / 2, y, label, fontsize=6.5, color=INK2, ha="center", va="top" if below else "bottom")
+        ax.text((x0 + x1) / 2, max(y0, y1) + 0.04, label, fontsize=6.5, color=INK2, ha="center", va="bottom")
 
 
-def chip(ax, x, y, text, color, w=0.85):
-    ax.add_patch(FancyBboxPatch((x, y - 0.08), w, 0.16, boxstyle="round,pad=0,rounding_size=0.04",
-                                fc=color, ec="none"))
-    ax.text(x + w / 2, y, text, fontsize=6.5, color="white", ha="center", va="center")
+def lot(ax, x, y_top, w, title, rows, row_h=0.15):
+    """Lote resumido: título y filas (n, texto) con el número de eventos de cada tipo."""
+    h = 0.27 + len(rows) * row_h + 0.06
+    rbox(ax, x, y_top - h, w, h)
+    ax.text(x + 0.07, y_top - 0.05, title, fontsize=FS, fontweight="bold", va="top", color=INK)
+    for k, (n, text) in enumerate(rows):
+        y = y_top - 0.31 - k * row_h
+        ax.text(x + 0.34, y, f"{n}×", fontsize=FS_M, ha="right", va="center", color=INK2)
+        ax.text(x + 0.39, y, text, fontsize=FS_M, family=MONO, va="center", color=INK)
+    return y_top - h, y_top - h / 2
 
 
-def batch(ax, y_top, name, events, w=1.72):
-    """Lote como sus líneas de log; devuelve la y central de cada línea."""
-    h = len(events) * LINE_H + 0.32
-    ax.add_patch(FancyBboxPatch((0, y_top - h), w, h, boxstyle="round,pad=0,rounding_size=0.06",
-                                fc="white", ec=GRID, lw=0.9))
-    ax.text(0.08, y_top - 0.06, name, fontsize=FS, fontweight="bold", va="top", color=INK)
-    ys = []
-    for k, e in enumerate(events):
-        top = y_top - 0.3 - k * LINE_H
-        ax.add_patch(Rectangle((0.08, top - LINE_H + 0.04), w - 0.16, LINE_H - 0.05, fc=EV_FILL[e],
-                               ec=EV_EDGE[e], lw=0.7))
-        cy = top - LINE_H / 2 + 0.015
-        ax.text(0.13, cy, e, fontsize=FS, fontweight="bold", color=EV_EDGE[e], va="center")
-        ax.text(0.28, cy, LINES[e], fontsize=6.3, family="DejaVu Sans Mono", color=INK, va="center")
-        ys.append(cy)
-    return ys
+def diamond(ax, cx, cy, w, h, text):
+    ax.add_patch(Polygon([(cx - w / 2, cy), (cx, cy + h / 2), (cx + w / 2, cy), (cx, cy - h / 2)],
+                         closed=True, fc=LIGHT, ec=INK2, lw=0.9))
+    ax.text(cx, cy, text, fontsize=6.6, ha="center", va="center", fontweight="bold", color=INK, linespacing=1.15)
 
 
-def vector(ax, x, y, cell=0.09):
-    for k, v in enumerate(VEC):
-        ax.add_patch(Rectangle((x + k * cell, y - 0.05), cell, 0.1, fc=SHADES[v], ec="white", lw=0.4))
-    return x + len(VEC) * cell
+def chip(ax, x, y, text, color, w):
+    ax.add_patch(FancyBboxPatch((x, y - 0.08), w, 0.16, boxstyle="round,pad=0,rounding_size=0.04", fc=color, ec="none"))
+    ax.text(x + w / 2, y, text, fontsize=6.3, color="white", ha="center", va="center")
+
+
+# ---------------------------------------------------------------- caché por lote
+LOTE_10 = [(36, "Mapped to …AdController#…"), (7, "GET \"/ms/users/api/ad?email=…\""), (7, "Completed <NUM> OK")]
+LOTE_11 = [(28, "Mapped to …AdController#…"), (9, "Completed <NUM> OK"), (6, "GET \"/ms/users/api/ad?email=…\""),
+           (6, "Mapped to …UcuencaUserController#…"), (1, "POST \"…/getUserByCriteria\"")]
 
 
 def cache_lote():
-    fig, ax = canvas(1.6)
-    ys = batch(ax, 1.5, "Lote 3", ["A", "B"])
-    mid = sum(ys) / 2
-    arrow(ax, 1.76, mid, 2.42, mid, "todo el lote")
-    box(ax, 2.42, mid - 0.22, 0.95, 0.44, "Embedding")
-    arrow(ax, 3.37, mid, 3.55, mid)
-    end = vector(ax, 3.57, mid)
-    arrow(ax, end + 0.03, mid, end + 0.55, mid, "¿parecido?")
-    cx = end + 0.55
-    ax.add_patch(FancyBboxPatch((cx, mid - 0.24), W - cx - 0.02, 0.48, boxstyle="round,pad=0,rounding_size=0.06",
-                                fc="white", ec=GRID, lw=0.9))
-    ax.text(cx + 0.08, mid + 0.17, "Caché", fontsize=FS, fontweight="bold", va="top")
-    vector(ax, cx + 0.08, mid - 0.09, cell=0.045)
-    ax.text(cx + 0.47, mid - 0.09, "lote 1", fontsize=6.5, va="center")
-    chip(ax, cx + 0.86, mid - 0.09, "normal", BLUE, w=0.5)
-    ax.text(1.76, 0.5, "Sí: reutiliza «normal», sin SLM.    No: va al SLM y se guarda.", fontsize=FS_S,
-            color=INK, va="center")
-    save(fig, "cache_lote", 0.38)
+    fig, ax = canvas(2.32)
+    xl, wl = 0.0, 2.2
+    cases = [(2.27, "Lote 10", LOTE_10, "lote 9 (normal), similitud 0.994", True),
+             (1.13, "Lote 11", LOTE_11, "lote 7 (normal), similitud 0.977", False)]
+    for y_top, title, rows, best, hit in cases:
+        _, mid = lot(ax, xl, y_top, wl, title, rows)
+        arrow(ax, wl + 0.03, mid, wl + 0.2, mid)
+        box(ax, wl + 0.2, mid - 0.2, 0.72, 0.4, "Embedding\ndel lote", fs=6.8)
+        dx = wl + 0.92 + 0.17 + 0.68
+        arrow(ax, wl + 0.92, mid, dx - 0.68, mid)
+        diamond(ax, dx, mid, 1.36, 0.6, "¿Se parece a un\nlote guardado?")
+        ax.text(dx, mid - 0.36, f"más parecido: {best}", fontsize=6.0, color=INK2, ha="center", va="top")
+        x_out = dx + 0.68 + 0.6
+        if hit:
+            arrow(ax, dx + 0.68, mid, x_out, mid, "sí (≥ 0.99)")
+            box(ax, x_out, mid - 0.2, W - x_out - 0.02, 0.4, "Reutiliza\n«normal», sin SLM", fc=BLUE_BG, ec=BLUE, fs=6.3)
+        else:
+            arrow(ax, dx + 0.68, mid, x_out, mid, "no (< 0.99)")
+            box(ax, x_out, mid - 0.2, W - x_out - 0.02, 0.4, "Va al SLM\ny se guarda", fc=ORANGE_BG, ec=ORANGE, fs=6.8)
+    save(fig, "cache_lote")
+
+
+# ---------------------------------------------------------------- caché por evento
+def state_rows(ax, cx, y, rows):
+    """rows: (color, etiqueta del chip, ejemplo opcional, que va debajo del chip), centradas en cx.
+    Devuelve la y final."""
+    for color, label, text in rows:
+        chip(ax, cx - 0.55, y, label, color, w=1.1)
+        if text:
+            y -= 0.19
+            ax.text(cx, y, text, fontsize=FS_M, family=MONO, ha="center", va="center", color=INK2)
+        y -= 0.25
+    return y + 0.25
+
+
+def column(ax, x, w, title, before, decision, dec_color, after):
+    top = 2.5
+    ax.text(x + w / 2, top, title, fontsize=FS, fontweight="bold", ha="center", va="top", color=INK)
+    rbox(ax, x, 0.02, w, top - 0.2, fc="white")
+    ax.text(x + w / 2, top - 0.3, "Eventos distintos del lote", fontsize=6.3, color=INK2, ha="center", va="center")
+    y_end = state_rows(ax, x + w / 2, top - 0.52, before)
+    yd = 1.12
+    arrow(ax, x + w / 2, y_end - 0.12, x + w / 2, yd + 0.17)
+    box(ax, x + 0.08, yd - 0.17, w - 0.16, 0.34, decision, fc=BLUE_BG if dec_color == BLUE else ORANGE_BG,
+        ec=dec_color, fs=6.6)
+    arrow(ax, x + w / 2, yd - 0.17, x + w / 2, yd - 0.4)
+    ax.text(x + w / 2, yd - 0.5, "Después", fontsize=6.3, color=INK2, ha="center", va="center")
+    state_rows(ax, x + w / 2, yd - 0.72, after)
 
 
 def cache_evento():
-    fig, ax = canvas(2.3)
-    ys = batch(ax, 2.2, "Lote 2", ["A", "B", "C"])
-    x_key = 2.05
-    ax.text(x_key, ys[0] + 0.2, "1. Clave exacta", fontsize=6.5, color=INK2, va="bottom")
-    ax.text(3.55, ys[0] + 0.2, "2. Solo si es nueva", fontsize=6.5, color=INK2, va="bottom")
-    for y in ys:
-        arrow(ax, 1.76, y, x_key, y)
-    # A y B: clave conocida -> estado guardado
-    for y in ys[:2]:
-        ax.text(x_key + 0.05, y, "conocida", fontsize=6.5, color=INK, va="center")
-        arrow(ax, x_key + 0.62, y, 4.95, y)
-        chip(ax, 4.95, y, "normal", BLUE)
-    # C: clave nueva -> embedding -> sin parecido -> desconocido
-    yc = ys[2]
-    ax.text(x_key + 0.05, yc, "nueva", fontsize=6.5, color=ORANGE, va="center", fontweight="bold")
-    arrow(ax, x_key + 0.45, yc, 3.55, yc)
-    box(ax, 3.55, yc - 0.13, 0.85, 0.26, "Embedding", fs=6.8)
-    arrow(ax, 4.4, yc, 4.95, yc, "sin parecido", below=True)
-    chip(ax, 4.95, yc, "desconocido", GRAY)
-    # hay un desconocido: el lote va al SLM; su respuesta fija el estado de C
-    ys_slm = yc - 0.62
-    arrow(ax, 5.37, yc - 0.1, 5.37, ys_slm + 0.2)
-    ax.text(5.45, (yc + ys_slm) / 2 + 0.02, "lote al SLM", fontsize=6.5, color=INK2, va="center")
-    box(ax, 5.05, ys_slm - 0.2, 0.85, 0.4, "SLM", fs=7.5)
-    y_n, y_e = ys_slm + 0.12, ys_slm - 0.2
-    for y, resp, est, col, resto, below in ((y_n, "responde normal", "normal", BLUE, "", False),
-                                            (y_e, "responde error", "sospechoso", ORANGE,
-                                             "A y B siguen normal", True)):
-        arrow(ax, 5.05, y, 3.95 if resto else 3.0, y)
-        ax.text((5.05 + (3.95 if resto else 3.0)) / 2, y + (-0.06 if below else 0.06), resp, fontsize=6.5,
-                color=col, fontweight="bold", ha="center", va="top" if below else "bottom")
-        ax.text(1.0, y, "C pasa a", fontsize=FS_S, va="center")
-        chip(ax, 1.58, y, est, col)
-        if resto:
-            ax.text(2.53, y, resto, fontsize=FS_S, va="center", color=INK2)
-    save(fig, "cache_evento_ejemplo", y_e - 0.25)
+    fig, ax = canvas(2.52)
+    w, gap = 2.04, 0.09
+    column(ax, 0, w, "Lote 12",
+           [(BLUE, "9 normales", ""), (GRAY, "1 desconocido", "Google user found: <correo>")],
+           "Va al SLM: normal", BLUE,
+           [(BLUE, "10 normales", "")])
+    column(ax, w + gap, w, "Lote 13",
+           [(BLUE, "6 normales", "")],
+           "Normal, sin SLM", BLUE,
+           [(BLUE, "6 normales", "")])
+    column(ax, 2 * (w + gap), w, "Lote 22",
+           [(BLUE, "3 normales", ""), (GRAY, "20 desconocidos", "p. ej., ORA-<NUM>: integrity…")],
+           "Va al SLM: error", ORANGE,
+           [(BLUE, "3 normales", ""), (ORANGE, "20 sospechosos", "")])
+    save(fig, "cache_evento_ejemplo")
 
 
+# ---------------------------------------------------------------- vía rápida
 def via_rapida():
-    fig, ax = canvas(1.25)
-    ys = batch(ax, 1.15, "Lote 4", ["A", "C"])
-    mid = sum(ys) / 2
-    for y, (label, color) in zip(ys, [("normal", BLUE), ("sospechoso", ORANGE)]):
-        arrow(ax, 1.76, y, 2.2, y)
-        chip(ax, 2.22, y, label, color)
-    arrow(ax, 3.12, mid, 3.5, mid)
-    ax.text(3.55, mid, "Ningún desconocido", fontsize=FS_S, color=INK, va="center")
-    arrow(ax, 4.85, mid, 5.15, mid)
-    box(ax, 5.15, mid - 0.2, 1.13, 0.4, "Alerta, sin SLM", fc="#fde9df", ec=ORANGE, fs=7)
-    save(fig, "via_rapida", 0.3)
+    fig, ax = canvas(1.05)
+    rbox(ax, 0, 0.05, 3.62, 0.95)
+    ax.text(0.07, 0.95, "Lote 591: eventos distintos", fontsize=FS, fontweight="bold", va="top")
+    chip(ax, 0.08, 0.58, "10 normales", BLUE, w=1.02)
+    chip(ax, 0.08, 0.3, "1 sospechoso", ORANGE, w=1.02)
+    ax.text(1.16, 0.32, "Failed to complete request:\njava.lang.ArrayIndexOutOfBounds…", fontsize=FS_M, family=MONO,
+            va="center", color=INK, linespacing=1.15)
+    ax.text(1.16, 0.12, "sospechoso desde el lote 395", fontsize=6.0, color=INK2, va="center")
+    arrow(ax, 3.65, 0.52, 3.95, 0.52)
+    ax.text(4.0, 0.52, "Ningún\ndesconocido", fontsize=FS_S, color=INK, va="center", linespacing=1.15)
+    arrow(ax, 4.82, 0.52, 5.1, 0.52)
+    box(ax, 5.1, 0.32, W - 5.12, 0.4, "Alerta,\nsin SLM", fc=ORANGE_BG, ec=ORANGE, fs=7)
+    save(fig, "via_rapida")
 
 
 if __name__ == "__main__":
