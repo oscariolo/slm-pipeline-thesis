@@ -169,9 +169,6 @@ p(v_i \mid \text{contexto}) = \frac{e^{z_i / T}}{\sum_{j=1}^{|V|} e^{z_j / T}},
 \end{equation}
 donde $T$ es la temperatura, que suaviza la distribución cuando es mayor que 1 y la concentra cuando es menor \cite{yang2025_lightweight}. Muchos servidores de inferencia devuelven el logaritmo de estas probabilidades (\textit{logprobs}) para los \textit{tokens} generados y sus alternativas más probables.
 
-\tema{Probabilidad de una secuencia}
-La probabilidad de una respuesta formada por varios \textit{tokens} $y = (y_1, \ldots, y_m)$ es el producto de las probabilidades condicionales de cada uno, $P(y) = \prod_{t=1}^{m} p(y_t \mid y_{<t}, \text{contexto})$, que en la práctica se calcula como la suma de sus logaritmos para evitar problemas numéricos.
-
 \tema{Probabilidad de la clase}
 Si la etiqueta se expresa con un \textit{token} concreto, por ejemplo \texttt{true} para \emph{error} y \texttt{false} para \emph{normal}, la probabilidad de la clase puede obtenerse en la posición donde el modelo escribe la etiqueta, renormalizando entre los dos \textit{tokens} posibles:
 \begin{equation}
