@@ -16,7 +16,7 @@ Un mensaje de log es semiestructurado: combina una parte constante, escrita por 
 Una alternativa más simple que el \textit{parsing} completo consiste en sustituir las partes variables por marcadores mediante expresiones regulares, sin construir un catálogo de plantillas \cite{murphy2024_embeddings}. El enmascarado reemplaza, por ejemplo, las direcciones IP, las rutas o los números por un \textit{token} común como \texttt{<*>}, de modo que los eventos repetidos se vuelven idénticos y no se exponen identificadores \cite{guan2024_logllm}. Por ejemplo, los mensajes \texttt{Archivo /tmp/a7f3.log escrito por el proceso 4512} y \texttt{Archivo /tmp/b91c.log escrito por el proceso 3307}, al enmascarar la ruta y el número de proceso, quedan ambos como \texttt{Archivo <*>~escrito por el proceso <*>}, el mismo texto, sin necesidad de mantener una lista de plantillas. Esta operación suele combinarse con un filtrado previo por nivel de severidad u origen del mensaje, que descarta los registros sin valor diagnóstico y reduce el volumen que llega a las etapas siguientes. Así, un filtro que conserva solo los niveles \texttt{WARN} y \texttt{ERROR} deja fuera los mensajes \texttt{DEBUG} e \texttt{INFO}, que en un sistema en producción suelen ser la mayoría.
 
 \tema{Agrupación en ventanas}
-Muchos errores solo se reconocen al observar varios eventos juntos, por lo que los registros se agrupan antes de analizarlos. La agrupación puede hacerse por un identificador de sesión, que reúne los eventos de una misma operación, o por la marca de tiempo; en este último caso, la ventana fija divide el registro ordenado en intervalos consecutivos de igual tamaño, y la ventana deslizante permite que dos ventanas consecutivas se solapen según un tamaño y un paso de avance \cite{he2021_survey}. El tamaño de la ventana también puede medirse en número de eventos \cite{lim2025_logadreft}; por ejemplo, con una ventana fija de cincuenta eventos, el primer grupo reúne los eventos 1 a 50, el segundo los eventos 51 a 100, y así sucesivamente. En la figura~\ref{fig:ant_preprocesamiento} se resume el proceso completo con un ejemplo de ocho eventos agrupados en ventanas de cuatro.
+Muchos errores solo se reconocen al observar varios eventos juntos, por lo que los registros se agrupan antes de analizarlos. La agrupación puede hacerse por un identificador de sesión, que reúne los eventos de una misma operación, o por la marca de tiempo; en este último caso, la ventana fija divide el registro ordenado en intervalos consecutivos de igual tamaño, y la ventana deslizante permite que dos ventanas consecutivas se solapen según un tamaño y un paso de avance \cite{he2021_survey}. El tamaño de la ventana también puede medirse en número de eventos \cite{lim2025_logadreft}; por ejemplo, con una ventana fija de cincuenta eventos, el primer grupo reúne los eventos 1 a 50, el segundo los eventos 51 a 100, y así sucesivamente. En la figura~\ref{fig:ant_preprocesamiento} se resume el proceso completo con un ejemplo de ocho eventos agrupados en ventanas de cuatro; tras el enmascarado, los eventos $e_1$, $e_3$ y $e_7$ quedan con el mismo texto, al igual que $e_2$ y $e_6$.
 
 \begin{figure}[!htb]
 \centering
@@ -237,7 +237,28 @@ y con el acuerdo observado medio $\bar{P} = \frac{1}{N}\sum_i P_i$ y el esperado
 El valor 1 indica acuerdo total y el 0, un acuerdo no mayor que el esperado por azar. Para interpretarlo suele emplearse una escala que califica de acuerdo sustancial los valores entre 0.61 y 0.80 y de casi perfecto los valores entre 0.81 y 1.00; sus propios autores reconocen que las divisiones son arbitrarias, aunque útiles como referencia \cite{landis1977_kappa}.
 
 \tema{Ejemplo}
-Tres jueces clasifican cinco ventanas como \emph{error} o \emph{normal}. Las dos primeras reciben tres votos de \emph{error}, la tercera y la quinta tres votos de \emph{normal}, y la cuarta dos votos de \emph{error} y uno de \emph{normal}. Las ventanas unánimes tienen $P_i = (9 - 3)/6 = 1$ y la cuarta $P_i = (4 + 1 - 3)/6 \approx 0.333$, de modo que $\bar{P} = 4.333/5 \approx 0.867$. De los 15 votos, 8 son \emph{error} y 7 \emph{normal}, así que $\bar{P}_e = (8/15)^2 + (7/15)^2 \approx 0.502$ y $\kappa = (0.867 - 0.502)/(1 - 0.502) \approx 0.73$, un acuerdo sustancial según la escala anterior. Un $\kappa$ alto indica que los anotadores coinciden entre sí, pero no que su etiqueta sea la correcta según el criterio del dominio.
+En la tabla~\ref{tab:ant_fleiss} se muestra un ejemplo con tres jueces que clasifican cinco ventanas como \emph{error} (E) o \emph{normal} (N). El cálculo sigue tres pasos. Primero, el acuerdo de cada ventana, $P_i$, equivale a la proporción de pares de jueces que coinciden: en las ventanas unánimes coinciden los tres pares y $P_i = 1$, mientras que en la cuarta solo coinciden los jueces 1 y 2, de modo que $P_i = 1/3 \approx 0.333$; el promedio de las cinco ventanas da $\bar{P} \approx 0.867$. Segundo, el acuerdo esperado por azar se obtiene de la proporción de votos de cada categoría, 8 de 15 para \emph{error} y 7 de 15 para \emph{normal}, de modo que $\bar{P}_e = 0.533^2 + 0.467^2 \approx 0.502$. Por último, $\kappa = (0.867 - 0.502)/(1 - 0.502) \approx 0.73$, un acuerdo sustancial según la escala anterior. Un $\kappa$ alto indica que los anotadores coinciden entre sí, pero no que su etiqueta sea la correcta según el criterio del dominio.
+
+\begin{table}[!htb]
+\centering
+\caption{Ejemplo de cálculo del kappa de Fleiss con tres jueces y cinco ventanas.}
+\label{tab:ant_fleiss}
+\footnotesize
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\textbf{Ventana} & \textbf{Juez 1} & \textbf{Juez 2} & \textbf{Juez 3} & \textbf{Votos \emph{error} ($n_{i1}$)} & \textbf{Votos \emph{normal} ($n_{i2}$)} & \textbf{$P_i$} \\
+\midrule
+1 & E & E & E & 3 & 0 & 1 \\
+2 & E & E & E & 3 & 0 & 1 \\
+3 & N & N & N & 0 & 3 & 1 \\
+4 & E & E & N & 2 & 1 & 0.333 \\
+5 & N & N & N & 0 & 3 & 1 \\
+\midrule
+\textbf{Total} & & & & 8 & 7 & $\bar{P} = 0.867$ \\
+\textbf{$p_j$} & & & & $8/15 = 0.533$ & $7/15 = 0.467$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Inyección de errores}\label{sec:mt_inyeccion}
 

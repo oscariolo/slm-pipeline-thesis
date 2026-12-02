@@ -40,7 +40,8 @@
 
   % ---------------- (b) Enmascarado y (c) ventanas ----------------
   \begin{scope}[yshift=-4.75cm]
-  \node[panel] at (-0.1,0.55) {(b) Eventos enmascarados \quad (c) Ventanas de $N = 4$ eventos};
+  \node[panel] at (-0.1,0.55) {(b) Eventos enmascarados};
+  \node[panel, text=blue!60!black] at (9.2,0.55) {(c) Ventanas de $N = 4$ eventos};
   \def\M{\textcolor{red!75!black}{\textless*\textgreater}}
   \foreach \i/\t/\l/\o/\m in {
     1/10:22:05/INFO/AuthService/{Login ok user=\M},
@@ -64,8 +65,5 @@
   \draw[decorate, decoration={brace, amplitude=5pt}, thick, blue!60!black] (9.35,-1.53) -- (9.35,-3.08)
     node[midway, right=7pt, align=left, font=\scriptsize\normalfont\linespread{1}\selectfont]
     {ventana $x_2 = (e_5, \ldots, e_8)$};
-  % nota de plantillas iguales
-  \node[lbl, anchor=north west, align=left] at (\xi,-3.25)
-    {$e_1$, $e_3$ y $e_7$ quedan con la misma plantilla, \texttt{Login ok user=\textless*\textgreater}, igual que $e_2$ y $e_6$.};
   \end{scope}
 \end{tikzpicture}
