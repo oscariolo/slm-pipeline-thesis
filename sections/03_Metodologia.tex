@@ -229,7 +229,9 @@ Todos los modelos recibieron el mismo \textit{prompt}, el mismo enmascarado, el 
 
 \section{Caché semántica}\label{sec:met_cache}
 
-Los logs del servicio se repiten mucho: entre los 223\,104 eventos conservados hay solo unos 7\,400 distintos. Esto sugiere que muchas consultas al modelo podrían evitarse reutilizando respuestas ya obtenidas, y para comprobarlo el \textit{pipeline} incorpora una caché opcional con tres variantes, comparadas en la simulación que describe la sección~\ref{sec:met_simulacion}.
+En este trabajo, un evento es cada registro que el servicio escribe en su log: una línea con la marca de tiempo, el nivel de severidad, el hilo, el \textit{logger} y el mensaje, más su traza de pila cuando la tiene. Tras el prefiltro y el enmascarado descritos en la sección~\ref{subsec:met_prefiltro}, un evento ocupa unos 85 \textit{tokens}, y cada lote reúne 50 eventos. Los eventos del servicio se repiten mucho: de los 223\,104 conservados, solo unos 7\,400 son distintos. Por ello, muchas consultas al SLM podrían evitarse reutilizando respuestas ya obtenidas, y para comprobarlo el \textit{pipeline} incorpora una caché opcional con tres variantes: la caché por lote, la caché por evento y la vía rápida. Las tres se comparan en la simulación de la sección~\ref{sec:met_simulacion}.
+
+Para ilustrarlas, se usa un ejemplo simplificado con cuatro lotes formados por tres tipos de evento del servicio: A, una petición completada (\texttt{Completed 200 OK}); B, una petición dirigida a un controlador (\texttt{Mapped to AdController\#getUser}); y C, un fallo (\texttt{Failed to complete request}). Con este ejemplo, los apartados que vienen a continuación explican cómo decide cada variante.
 
 \tema{Modelo de \textit{embeddings}}
 
@@ -237,22 +239,40 @@ El modelo Qwen3-Embedding-0.6B convierte los textos en vectores \cite{zhang2025_
 
 \tema{Caché por lote}
 
-En esta variante, cada lote completo se convierte en un \textit{embedding}, y la caché busca el lote guardado más parecido según la similitud del coseno, que compara la dirección de los vectores con independencia de su magnitud. Si esa similitud supera un umbral, la caché reutiliza su respuesta sin llamar al SLM; si no, el SLM responde y la caché guarda el lote.
-
-\tema{Caché por evento}
-
-En esta variante, la decisión ocurre evento a evento, con dos estados. Un evento pasa a ser \emph{normal conocido} cuando aparece en un lote que el SLM respondió como normal. Si el SLM marca un lote como error, sus eventos todavía desconocidos quedan como \emph{sospechosos}, porque el modelo no indica qué línea contiene el error y la caché asume que está entre los eventos nuevos. Un lote evita al SLM solo si todos sus eventos son normales conocidos; cualquier evento desconocido o sospechoso lo envía al modelo, y un evento sospechoso que luego aparece en un lote normal pasa a normal. En la variante exacta, la caché compara cada evento por su texto enmascarado sin la marca de tiempo y guarda las claves en memoria; en la variante por similitud, un evento nunca visto toma el estado del evento guardado más parecido si la similitud del coseno supera el umbral. La figura~\ref{fig:met_cache_evento} ilustra esta lógica.
+La caché por lote trata cada lote como un solo texto. El modelo de \textit{embeddings} convierte los 50 eventos del lote en un único vector, y la caché busca el lote guardado más parecido mediante la similitud del coseno, que compara la dirección de dos vectores sin considerar su magnitud. Si la similitud supera el umbral, la caché reutiliza la respuesta de ese lote, sea normal o de error, sin llamar al SLM; si no lo supera, el SLM analiza el lote y la caché lo guarda junto con su respuesta. En el ejemplo, el lote 1 encuentra la caché vacía, pasa al SLM y queda guardado como normal, y el lote 3, con los mismos eventos, recibe esa respuesta sin consultar al modelo, como se muestra en la figura~\ref{fig:met_cache_lote}. El lote 2 también se parece al lote 1, aunque incluye el evento C, y que reutilice su respuesta o pase al SLM depende del umbral. Como la comparación abarca el lote entero, esta variante no registra qué eventos motivaron cada respuesta.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{figs/metodologia/cache_evento.pdf}
-\caption{Lógica de decisión de la caché por evento.}
-\label{fig:met_cache_evento}
+\includegraphics[width=\textwidth]{figs/metodologia/cache_lote.pdf}
+\caption{Caché por lote en el ejemplo: el lote 3 completo se convierte en un solo vector, que se compara con el del lote 1, guardado con la respuesta normal del SLM.}
+\label{fig:met_cache_lote}
 \end{figure}
+
+\tema{Caché por evento}
+
+La caché por evento, en cambio, guarda un estado para cada evento en lugar de para cada lote. Un evento pasa a ser \emph{normal conocido} cuando aparece en un lote que el SLM respondió como normal. Cuando el SLM marca un lote como error, sus eventos que la caché aún no conocía quedan como \emph{sospechosos}, mientras que los normales conocidos conservan su estado: el SLM no indica qué línea contiene el error, así que la caché asume que está entre los eventos nuevos. Un lote se resuelve sin el SLM solo si todos sus eventos son normales conocidos, y basta un evento desconocido o sospechoso para enviarlo al modelo. Si un evento sospechoso aparece después en un lote que el SLM respondió como normal, pasa a normal conocido.
+
+En el ejemplo, el lote 1 deja a A y B como normales conocidos. El lote 2 contiene un evento desconocido, C, y va al SLM; como este lo marca como error, C queda como sospechoso, según se muestra en la figura~\ref{fig:met_cache_evento_ejemplo}. El lote 3, formado solo por A y B, se resuelve como normal sin llamar al SLM, mientras que el lote 4 vuelve al modelo porque contiene a C.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/metodologia/cache_evento_ejemplo.pdf}
+\caption{Caché por evento en el ejemplo, variante por similitud: A y B se encuentran por su clave exacta; C es nuevo, solo él pasa al modelo de \textit{embeddings} y, sin un evento parecido, queda desconocido. El lote va al SLM: si responde normal, C pasa a normal; si responde error, solo C pasa a sospechoso y A y B siguen como normales.}
+\label{fig:met_cache_evento_ejemplo}
+\end{figure}
+
+Esta caché tiene dos variantes, que difieren en cómo reconocen un evento ya visto. En la variante exacta, la clave de cada evento es su texto enmascarado sin la marca de tiempo, y las claves se guardan en memoria, sin \textit{embeddings}. En la variante por similitud, la caché busca primero la clave exacta del evento y solo calcula su \textit{embedding} cuando ese texto nunca apareció; en ese caso, el evento toma el estado del evento guardado más parecido si la similitud del coseno supera el umbral. Los \textit{embeddings} de los eventos nuevos se guardan en Milvus Lite junto con su estado. Así, un fallo \texttt{Failed to complete request} que difiera de C en parte de su mensaje o de su traza heredaría el estado sospechoso de C.
 
 \tema{Vía rápida}
 
-La vía rápida extiende la caché por evento: si un lote no tiene eventos desconocidos y contiene al menos uno sospechoso, la alerta sale directamente, sin llamar al SLM. La simulación probó su variante exacta y los umbrales de similitud de 0.99 y 0.995.
+La vía rápida añade a la caché por evento una regla para emitir alertas. Si un lote no tiene eventos desconocidos y contiene al menos uno sospechoso, la alerta sale directamente, sin llamar al SLM; un evento desconocido, en cambio, sigue enviando el lote al modelo. En el ejemplo, el lote 4 recibe la alerta de inmediato, porque A es normal conocido y C es sospechoso, como se muestra en la figura~\ref{fig:met_via_rapida}. La simulación probó esta regla en su variante exacta y con los umbrales de similitud de 0.99 y 0.995, elegidos como se explica a continuación.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/metodologia/via_rapida.pdf}
+\caption{Vía rápida en el ejemplo: el lote 4 no tiene eventos desconocidos y contiene uno sospechoso, por lo que se alerta sin consultar al SLM.}
+\label{fig:met_via_rapida}
+\end{figure}
 
 \tema{Elección de los umbrales}
 
@@ -389,7 +409,7 @@ La latencia a otros ritmos de llegada proviene de un modelo de colas de un solo 
 \begin{equation}
 c_k = \operatorname{max}(a_k, f_{k-1}), \qquad f_k = c_k + s_k,
 \end{equation}
-con lo que la espera en cola de cada lote depende de cuándo terminó el anterior, según la relación entre los tiempos de espera de clientes sucesivos de una cola con un solo servidor \cite{lindley1952_queues}. Los ritmos evaluados fueron 0.2 eventos por segundo, el ritmo real del servicio (223\,104 eventos en 309 horas), y 5, 10, 20 y 30 eventos por segundo. Durante la ejecución del modelo base, el equipo se detuvo unas tres horas mientras procesaba un lote; para que esa pausa, ajena al modelo, no dominara las colas calculadas, cada tiempo de proceso quedó limitado a 30 segundos. Para validar el modelo de colas, la latencia que predice a 20 eventos por segundo fue comparada con la medida en las ejecuciones a ritmo fijo.
+con lo que la espera en cola de cada lote depende de cuándo terminó el anterior, según la relación entre los tiempos de espera de clientes sucesivos de una cola con un solo servidor \cite{lindley1952_queues}. Los ritmos evaluados fueron 0.2 eventos por segundo, el ritmo real del servicio (223\,104 eventos en 309 horas), y 5, 10, 20 y 30 eventos por segundo. Para validar el modelo de colas, la latencia que predice a 20 eventos por segundo fue comparada con la medida en las ejecuciones a ritmo fijo.
 
 \subsection{Métricas de la simulación}
 
