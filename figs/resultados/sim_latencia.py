@@ -21,7 +21,7 @@ CAP_S = 30.0
 RATES = [5, 10, 20, 30]
 MODELS = [("qwen35", "Modelo base"), ("qwen35_logft", "Modelo ajustado")]
 SERIES = [  # (carpeta de la ejecución, etiqueta, color, estilo)
-    ("slm", "SLM solo", "#000000", ":"),
+    ("slm", "SLM sin caché", "#000000", ":"),
     ("batch_0.99", "Caché por lote 0.99", OI[0], "-"),
     ("event_exact", "Caché por evento exacta", OI[3], "--"),
     ("event_0.97", "Caché por evento 0.97", OI[2], "-"),

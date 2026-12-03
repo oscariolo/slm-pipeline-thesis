@@ -29,7 +29,7 @@ MODEL_NAMES = {
 MODEL_COLORS = dict(zip(MODEL_NAMES.values(), OI))
 
 APPROACH = {  # enfoque de caché -> (etiqueta, color, marcador)
-    "slm": ("SLM solo", "#000000", "*"),
+    "slm": ("SLM sin caché", "#000000", "*"),
     "batch": ("Caché por lote", OI[0], "o"),
     "event": ("Caché por evento", OI[2], "s"),
     "fastpath": ("Vía rápida", OI[1], "^"),

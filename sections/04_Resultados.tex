@@ -1,10 +1,10 @@
 \chapter{Resultados}\label{cap:resultados}
 
-En este capítulo se presentan los resultados de la evaluación experimental. Primero se muestra el desempeño de los ocho SLM al clasificar lotes de 50 eventos frente al \textit{ground truth}, después con lotes de 30 y de 20 eventos, y la consistencia de cada modelo al reducir el tamaño de lote. A continuación se compara Qwen3.5-9B antes y después del ajuste fino, y por último se presentan los resultados de la simulación en flujo continuo, en la que el \textit{pipeline} completo analizó un flujo de logs con errores inyectados. En todas las comparaciones, la significancia se determinó con pruebas de permutación pareadas y corrección de Holm; los intervalos de confianza del 95\,\% de las métricas se calcularon con \textit{bootstrap} por bloques, y los de la tasa de detección de la simulación, con el intervalo de Wilson.
+En este capítulo se presentan los resultados de la evaluación experimental. Los resultados siguen el orden de la evaluación: primero, el desempeño de los ocho SLM al clasificar lotes de 50 eventos frente al \textit{ground truth}; después, los lotes de 30 y de 20 eventos y la consistencia de cada modelo al reducir el tamaño de lote; luego, la comparación de Qwen3.5-9B antes y después del ajuste fino, y por último, la simulación en flujo continuo, en la que el \textit{pipeline} completo analizó un flujo de logs con errores inyectados. En todas las comparaciones, la significancia provino de pruebas de permutación pareadas con corrección de Holm; los intervalos de confianza del 95\,\% de las métricas, de un \textit{bootstrap} por bloques, y los de la tasa de detección de la simulación, del intervalo de Wilson.
 
 \section{Detección de errores con lotes de 50 eventos}\label{sec:res_n50}
 
-La primera evaluación comparó la respuesta de cada SLM sobre los 4\,463 lotes de 50 eventos con la etiqueta del \textit{ground truth}, que contiene 130 lotes con error. Los lotes en que un modelo no dio una respuesta válida se contaron como fallos de ese modelo, de modo que todos se calificaron sobre los mismos 4\,463 lotes. En la tabla~\ref{tab:res_n50} se presentan las métricas, ordenadas por MCC. Como referencia para leerlas, un clasificador al azar, que marca los lotes como error sin considerar su contenido, obtiene en promedio un MCC de 0, una \textit{balanced accuracy} y un AUC de 0.5, y una AP igual a la proporción de lotes con error, que aquí es 0.029. Un modelo cuyos valores se acercan a esos no distingue los lotes con error de los normales, y cuanto más se acercan a 1, mejor los distingue.
+La primera evaluación comparó la respuesta de cada SLM sobre los 4\,463 lotes de 50 eventos con la etiqueta del \textit{ground truth}, que contiene 130 lotes con error. Los lotes en que un modelo no dio una respuesta válida contaron como fallos de ese modelo; así, todos los modelos quedaron calificados sobre los mismos 4\,463 lotes. En la tabla~\ref{tab:res_n50} se presentan las métricas, ordenadas por MCC. Como referencia para leerlas, un clasificador al azar, que marca los lotes como error sin considerar su contenido, obtiene en promedio un MCC de 0, una \textit{balanced accuracy} y un AUC de 0.5, y una AP igual a la proporción de lotes con error, que aquí es 0.029. Un modelo cuyos valores se acercan a esos no distingue los lotes con error de los normales, y cuanto más se acercan a 1, mejor los distingue.
 
 \begin{table}[!htb]
 \centering
@@ -29,7 +29,7 @@ SmolLM2-1.7B-Instruct & 0.049 & 0.092 & 0.064 & 0.028 & 0.519 & 0.430 & 0.031 & 
 \normalsize
 \end{table}
 
-En la figura~\ref{fig:res_pr_n50} se comparan el valor de AP y su MCC correspondiente.
+En la figura~\ref{fig:res_pr_n50} se presentan las curvas de precisión-\textit{recall} de los ocho modelos, con la AP y el MCC de cada uno en la leyenda.
 
 \begin{figure}[!htb]
 \centering
@@ -38,7 +38,9 @@ En la figura~\ref{fig:res_pr_n50} se comparan el valor de AP y su MCC correspond
 \label{fig:res_pr_n50}
 \end{figure}
 
-La prueba global rechazó la igualdad de los ocho modelos en las ocho métricas, con un valor $p$ ajustado menor que 0.001. Las comparaciones por pares muestran, sin embargo, que no todos los modelos se distinguen entre sí. El \textit{recall} es la métrica con menos diferencias: 14 de los 28 pares no fueron significativos, y Qwen3.5-9B no se distinguió en ella de Granite-4.1-3B, Gemma-3-4B, Ling-3.0-tiny ni Ministral-3-3B, con un valor $p$ ajustado de 1.0, ni de Phi-3.5-mini, con 0.057. En precisión, $F_1$, MCC y \textit{balanced accuracy}, los pares no significativos se concentraron entre los modelos de menor desempeño, y Granite-4.1-3B y Phi-3.5-mini tampoco se distinguieron en precisión, $F_1$ ni MCC. En AUC solo dos pares no fueron significativos, Ling-3.0-tiny frente a Granite-4.1-3B y Ministral-3-3B frente a Phi-3.5-mini, y en exactitud y especificidad todos lo fueron. En las comparaciones de Qwen3.5-9B con cada uno de los otros siete modelos, la diferencia fue significativa en precisión, $F_1$, MCC, \textit{balanced accuracy} y AUC, con un valor $p$ ajustado de 0.003, y el intervalo de confianza del 95\,\% de su MCC fue de 0.31 a 0.43. En las figuras~\ref{fig:res_n50_precision} a~\ref{fig:res_n50_balacc} se muestran, con sus intervalos de confianza del 95\,\%, las cuatro métricas en las que los modelos se distinguieron con mayor claridad; el \textit{recall} no se incluye porque la mitad de sus pares no fue significativa. En las cuatro figuras los modelos siguen el orden de su MCC.
+La prueba global rechazó la igualdad de los ocho modelos en las ocho métricas, con un valor $p$ ajustado menor que 0.001. Las comparaciones por pares muestran, sin embargo, que no todos los modelos se distinguen entre sí. El \textit{recall} es la métrica con menos diferencias: 14 de los 28 pares no fueron significativos, y Qwen3.5-9B no se distinguió en ella de Granite-4.1-3B, Gemma-3-4B, Ling-3.0-tiny ni Ministral-3-3B, con un valor $p$ ajustado de 1.0, ni de Phi-3.5-mini, con 0.057. En precisión, $F_1$, MCC y \textit{balanced accuracy}, los pares no significativos se concentraron entre los modelos de menor desempeño, y Granite-4.1-3B y Phi-3.5-mini tampoco se distinguieron en precisión, $F_1$ ni MCC. En AUC solo dos pares no fueron significativos, Ling-3.0-tiny frente a Granite-4.1-3B y Ministral-3-3B frente a Phi-3.5-mini, y en exactitud y especificidad todos lo fueron.
+
+En las comparaciones de Qwen3.5-9B con cada uno de los otros siete modelos, la diferencia fue significativa en precisión, $F_1$, MCC, \textit{balanced accuracy} y AUC, con un valor $p$ ajustado de 0.003, y el intervalo de confianza del 95\,\% de su MCC fue de 0.31 a 0.43. En las figuras~\ref{fig:res_n50_precision} a~\ref{fig:res_n50_balacc} se muestran, con sus intervalos de confianza del 95\,\%, las cuatro métricas en las que los modelos se distinguieron con mayor claridad; el \textit{recall} no se incluye porque la mitad de sus pares no fue significativa. En las cuatro figuras los modelos siguen el orden de su MCC.
 
 \begin{figure}[!htb]
 \centering
@@ -72,7 +74,7 @@ La prueba global rechazó la igualdad de los ocho modelos en las ocho métricas,
 
 Cuatro modelos dejaron lotes sin respuesta válida: Phi-3.5-mini, 2; Gemma-3-4B, 8; Ling-3.0-tiny, 3; y SmolLM2-1.7B-Instruct, 128. Si esos lotes se excluyen en lugar de contarse como fallos, el orden de la tabla~\ref{tab:res_n50} no cambia, y solo SmolLM2-1.7B-Instruct varía de forma apreciable, de un MCC de 0.028 a 0.073 y de un AUC de 0.430 a 0.580, porque sus lotes fallidos contienen 30 de los 130 errores.
 
-El tiempo de cada ejecución completa con $N = 50$ se muestra en la tabla~\ref{tab:res_tiempos}. Los tiempos corresponden al reloj de cada ejecución y dependen del equipo y del motor de inferencia, por lo que no miden solo al modelo.
+El tiempo de cada ejecución completa con $N = 50$ se muestra en la tabla~\ref{tab:res_tiempos}. Los tiempos corresponden al reloj de cada ejecución y dependen del equipo y del motor de inferencia; no miden únicamente al modelo.
 
 \begin{table}[!htb]
 \centering
@@ -230,7 +232,7 @@ Entre el modelo base con umbral y el modelo base con su respuesta directa, la di
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_recall.pdf}
-\caption{\textit{Recall} de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\%. La prueba global no rechazó la igualdad del \textit{recall} entre las cuatro variantes, por lo que no se muestran comparaciones por pares.}
+\caption{\textit{Recall} de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\%. La prueba global no rechazó la igualdad del \textit{recall} entre las cuatro variantes, y por eso la figura no muestra comparaciones por pares.}
 \label{fig:res_ajuste_recall}
 \end{figure}
 
@@ -259,11 +261,11 @@ La AP de ambos modelos es casi igual, y sus curvas de precisión-\textit{recall}
 
 \section{Simulación en flujo continuo con errores inyectados}\label{sec:res_simulacion}
 
-En la simulación, el \textit{pipeline} completo leyó por HTTP un flujo de 4\,549 lotes con 216 incidentes inyectados y los analizó con Qwen3.5-9B base y ajustado, con cada uno de los 18 métodos de caché. Ninguna de las ejecuciones tuvo respuestas inválidas. Los resultados se presentan en cuatro partes: la detección en el flujo completo, la comparación entre ambos modelos en los lotes de prueba, la dependencia del SLM y la latencia.
+En la simulación, el \textit{pipeline} completo leyó por HTTP un flujo de 4\,549 lotes con 216 incidentes inyectados y los analizó con Qwen3.5-9B base y ajustado, con cada una de las 18 configuraciones de caché. Ninguna de las ejecuciones tuvo respuestas inválidas. Los resultados se presentan en cuatro partes: la detección en el flujo completo, la comparación entre ambos modelos en los lotes de prueba, la dependencia del SLM y la latencia.
 
 \subsection{Detección en el flujo completo}
 
-En las tablas~\ref{tab:res_sim_deteccion} y~\ref{tab:res_sim_deteccion_ft} se compara, para cada método de caché y umbral, cuántos incidentes detectó cada modelo, cuántas falsas alarmas emitió y qué parte de los lotes llegó al SLM, en el modo de velocidad máxima. La primera fila, sin caché, es la referencia. La columna de omitidos en caché cuenta los incidentes no detectados cuyo lote respondió la caché sin consultar al SLM; no todos son pérdidas causadas por la caché, porque el SLM solo tampoco detecta algunos de esos lotes, y lo que la caché cuesta en realidad es la diferencia de incidentes detectados respecto de la primera fila. Los intervalos de Wilson del 95\,\% de la detección con el SLM solo fueron de 91.1\,\% a 97.1\,\% con el modelo base y de 88.9\,\% a 95.7\,\% con el ajustado.
+En las tablas~\ref{tab:res_sim_deteccion} y~\ref{tab:res_sim_deteccion_ft} se compara, para cada método de caché y umbral, cuántos incidentes detectó cada modelo, cuántas falsas alarmas emitió y qué parte de los lotes llegó al SLM, en el modo de velocidad máxima. La primera fila, sin caché, es la referencia. La columna de omitidos en caché cuenta los incidentes no detectados cuyo lote respondió la caché sin consultar al SLM; no todos son pérdidas causadas por la caché, porque el SLM sin caché tampoco detecta algunos de esos lotes, y lo que la caché cuesta en realidad es la diferencia de incidentes detectados respecto de la primera fila. Los intervalos de Wilson del 95\,\% de la detección con el SLM sin caché fueron de 91.1\,\% a 97.1\,\% con el modelo base y de 88.9\,\% a 95.7\,\% con el ajustado.
 
 \begin{table}[!htb]
 \centering
@@ -275,7 +277,7 @@ En las tablas~\ref{tab:res_sim_deteccion} y~\ref{tab:res_sim_deteccion_ft} se co
 \toprule
 \textbf{Método} & \textbf{Umbral} & \textbf{Detectados} & \textbf{\begin{tabular}[b]{@{}c@{}}Omitidos\\en caché\end{tabular}} & \textbf{FA} & \textbf{Precisión} & \textbf{Recall} & \textbf{Bal. acc.} & \textbf{MCC} & \textbf{\begin{tabular}[b]{@{}c@{}}Uso\\SLM (\%)\end{tabular}} \\
 \midrule
-SLM solo & -- & 205 & -- & 520 & 0.28 & 0.949 & 0.915 & 0.48 & 100 \\
+SLM sin caché & -- & 205 & -- & 520 & 0.28 & 0.949 & 0.915 & 0.48 & 100 \\
 \midrule
 Caché por lote & 0.90 & 131 & 84 & 230 & 0.36 & 0.606 & 0.777 & 0.44 & 1.2 \\
  & 0.95 & 165 & 50 & 314 & 0.34 & 0.764 & 0.846 & 0.48 & 5.6 \\
@@ -313,7 +315,7 @@ Con el modelo ajustado, el mismo flujo y los mismos métodos dan el resultado de
 \toprule
 \textbf{Método} & \textbf{Umbral} & \textbf{Detectados} & \textbf{\begin{tabular}[b]{@{}c@{}}Omitidos\\en caché\end{tabular}} & \textbf{FA} & \textbf{Precisión} & \textbf{Recall} & \textbf{Bal. acc.} & \textbf{MCC} & \textbf{\begin{tabular}[b]{@{}c@{}}Uso\\SLM (\%)\end{tabular}} \\
 \midrule
-SLM solo & -- & 201 & -- & 7 & 0.97 & 0.931 & 0.964 & 0.95 & 100 \\
+SLM sin caché & -- & 201 & -- & 7 & 0.97 & 0.931 & 0.964 & 0.95 & 100 \\
 \midrule
 Caché por lote & 0.90 & 115 & 101 & 108 & 0.52 & 0.532 & 0.754 & 0.50 & 1.1 \\
  & 0.95 & 152 & 62 & 34 & 0.82 & 0.704 & 0.848 & 0.75 & 5.7 \\
@@ -344,13 +346,13 @@ En la figura~\ref{fig:res_sim_fa_mejores} se muestra cómo se acumularon las fal
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/sim_fa_mejores.pdf}
-\caption{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su mejor configuración, con el modelo base y con el ajustado; la línea punteada corresponde al SLM solo y la escala difiere entre paneles. Con el modelo base, la caché por evento de 0.85 terminó con 45 falsas alarmas frente a 520 con el SLM solo, mientras que la caché por lote y la vía rápida terminaron con 499 y 440. Con el modelo ajustado, la caché por evento y la caché por lote se mantuvieron cerca del SLM solo (4 y 8 frente a 7), y la vía rápida acumuló 54.}
+\caption{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su mejor configuración, con el modelo base y con el ajustado; la línea punteada corresponde al SLM sin caché y la escala difiere entre paneles. Con el modelo base, la caché por evento de 0.85 terminó con 45 falsas alarmas frente a 520 con el SLM sin caché, mientras que la caché por lote y la vía rápida terminaron con 499 y 440. Con el modelo ajustado, la caché por evento y la caché por lote se mantuvieron cerca del SLM sin caché (4 y 8 frente a 7), y la vía rápida acumuló 54.}
 \label{fig:res_sim_fa_mejores}
 \end{figure}
 
 \subsection{Modelo base frente al ajustado en los lotes de prueba}
 
-El flujo recorre todo el corpus, de modo que 129 de los 216 incidentes y 616 lotes normales fueron ejemplos de entrenamiento del modelo ajustado. Por ello, la comparación entre ambos modelos se calificó solo sobre los 912 lotes del flujo cuyo lote de origen pertenece a la parte de prueba, que contienen 49 incidentes. En la tabla~\ref{tab:res_sim_prueba} se presentan las configuraciones principales.
+El flujo recorre todo el corpus, y 129 de los 216 incidentes y 616 lotes normales fueron ejemplos de entrenamiento del modelo ajustado. Por ello, la comparación entre ambos modelos se calificó solo sobre los 912 lotes del flujo cuyo lote de origen pertenece a la parte de prueba, que contienen 49 incidentes. En la tabla~\ref{tab:res_sim_prueba} se presentan las configuraciones principales.
 
 \begin{table}[!htb]
 \centering
@@ -362,7 +364,7 @@ El flujo recorre todo el corpus, de modo que 129 de los 216 incidentes y 616 lot
 \toprule
 \textbf{Configuración} & \textbf{Modelo} & \textbf{Det.} & \textbf{FA} & \textbf{Precisión} & \textbf{Recall} & \textbf{Bal. acc.} & \textbf{MCC} & \textbf{Uso SLM} \\
 \midrule
-\multirow{2}{*}{SLM solo} & Base & 47 & 94 & 0.33 & 0.96 & 0.93 & 0.53 & 100\,\% \\
+\multirow{2}{*}{SLM sin caché} & Base & 47 & 94 & 0.33 & 0.96 & 0.93 & 0.53 & 100\,\% \\
  & Ajustado & 46 & 1 & 0.98 & 0.94 & 0.97 & 0.96 & 100\,\% \\
 \multirow{2}{*}{Caché por lote 0.99} & Base & 47 & 85 & 0.36 & 0.96 & 0.93 & 0.55 & 55\,\% \\
  & Ajustado & 46 & 1 & 0.98 & 0.94 & 0.97 & 0.96 & 54\,\% \\
@@ -379,13 +381,13 @@ El flujo recorre todo el corpus, de modo que 129 de los 216 incidentes y 616 lot
 \normalsize
 \end{table}
 
-Con el SLM solo, la prueba de permutación rechazó la igualdad entre ambos modelos en precisión, especificidad, $F_1$, \textit{balanced accuracy} y MCC, con un valor $p$ ajustado menor que 0.001, y no la rechazó en \textit{recall} ni en AUC. Con caché, la diferencia de MCC entre ambos modelos fue significativa en todas las configuraciones, salvo con la caché por evento de 0.85 y de 0.90 y con la caché por lote de 0.90. Con todos los umbrales de la caché por evento y con la caché por lote de 0.99 y 0.995, el modelo ajustado mantuvo en estos lotes el mismo MCC que sin caché, con entre el 5\,\% y el 54\,\% de las llamadas al SLM.
+Con el SLM sin caché, la prueba de permutación rechazó la igualdad entre ambos modelos en precisión, especificidad, $F_1$, \textit{balanced accuracy} y MCC, con un valor $p$ ajustado menor que 0.001, y no la rechazó en \textit{recall} ni en AUC. Con caché, la diferencia de MCC entre ambos modelos fue significativa en todas las configuraciones, salvo con la caché por evento de 0.85 y de 0.90 y con la caché por lote de 0.90. Con todos los umbrales de la caché por evento y con la caché por lote de 0.99 y 0.995, el modelo ajustado mantuvo en estos lotes el mismo MCC que sin caché, con entre el 5\,\% y el 54\,\% de las llamadas al SLM.
 
 Sobre el flujo completo, las diferencias tuvieron la misma dirección en todas las configuraciones. El MCC del modelo ajustado fue de 0.93 en los lotes del flujo que provienen de su entrenamiento y de 0.96 en los de prueba, y esta última cifra coincide con la de la evaluación de la sección~\ref{sec:res_ajuste}.
 
 \subsection{Dependencia del SLM a lo largo del flujo}
 
-A medida que la caché guarda vectores o claves, más lotes pueden resolverse sin el SLM. En la figura~\ref{fig:res_sim_crecimiento} se muestra, para cada método, el porcentaje de lotes enviados al SLM en cada ventana de 200 lotes a medida que avanza el flujo, con un panel por modelo; la línea superior es el SLM solo, que analiza todos los lotes.
+A medida que la caché guarda vectores o claves, más lotes pueden resolverse sin el SLM. En la figura~\ref{fig:res_sim_crecimiento} se muestra, para cada método, el porcentaje de lotes enviados al SLM en cada ventana de 200 lotes a medida que avanza el flujo, con un panel por modelo; la línea superior es el SLM sin caché, que analiza todos los lotes.
 
 \begin{figure}[!htb]
 \centering
@@ -396,11 +398,11 @@ A medida que la caché guarda vectores o claves, más lotes pueden resolverse si
 
 La dependencia del SLM bajó a lo largo del flujo en todos los métodos de caché, y sobre todo en la caché por evento con similitud: con el umbral de 0.97 y el modelo ajustado, pasó del 24\,\% de los lotes en la primera ventana al 8\,\% en los últimos 949 lotes. La caché por lote y la caché por evento exacta oscilan entre ventanas, mientras que la caché por evento con umbral bajo se mantiene estable desde las primeras ventanas. Con el modelo ajustado, la caché por evento arrancó más baja que con el base. Al terminar el flujo, la caché con más vectores guardaba 5\,977, que ocupan unos 12~MB.
 
-La detección también se comparó entre la primera y la segunda aparición del mismo lote de error. Con el SLM solo y con la caché por evento fue la misma en ambas apariciones (95.4\,\% y 94.2\,\% con el base, 93.1\,\% y 93.0\,\% con el ajustado). Con la vía rápida, entre 80 y 81 de las 86 segundas apariciones se alertaron desde la caché, y con la caché por lote de 0.97 a 0.99, entre 69 y 79 se resolvieron reutilizando la respuesta de la primera.
+La detección también se comparó entre la primera y la segunda aparición del mismo lote de error. Con el SLM sin caché y con la caché por evento fue la misma en ambas apariciones (95.4\,\% y 94.2\,\% con el base, 93.1\,\% y 93.0\,\% con el ajustado). Con la vía rápida, entre 80 y 81 de las 86 segundas apariciones se alertaron desde la caché, y con la caché por lote de 0.97 a 0.99, entre 69 y 79 se resolvieron reutilizando la respuesta de la primera.
 
 \subsection{Latencia de detección}
 
-El tiempo de respuesta del \textit{pipeline} es lo que pasa desde que llega el primer evento de un lote hasta que el lote queda clasificado y, si contiene un error, se envía su alerta; en un lote con error, ese tiempo es la latencia de detección. Se compone de dos partes de naturaleza distinta. La primera es el llenado del lote, que depende del tráfico del servicio, porque el lote se cierra solo al llegar su evento 50. La segunda es el retardo del \textit{pipeline}, desde que el lote se cierra hasta que se clasifica, que incluye la espera en cola y el análisis por la caché o por el SLM, más el envío de la alerta cuando el lote tiene un error. En la tabla~\ref{tab:res_sim_retardo} se presentan ambas partes con el modelo ajustado y la caché por evento de 0.90. Para cada etapa se indican la mediana y el percentil 95 (P95), que es el tiempo que no superó el 95\,\% de los lotes, y la columna de lotes indica qué porcentaje de ellos pasó por esa etapa. El llenado se calculó con las marcas de tiempo reales de los 223\,104 eventos, agrupados de 50 en 50, por lo que no depende del modelo, y la espera hasta que el modelo queda libre se estimó con el modelo de colas y ese mismo tráfico; las etapas de análisis y de envío se midieron en la simulación, en el equipo 1. Con el modelo base, que corrió en el equipo 2, el análisis por el SLM tomó una mediana de 7.3~segundos, también del orden de segundos; los tiempos de ambos modelos no se comparan entre sí, porque corrieron en equipos distintos.
+El tiempo de respuesta del \textit{pipeline} es lo que pasa desde que llega el primer evento de un lote hasta que el lote queda clasificado y, si contiene un error, se envía su alerta; en un lote con error, ese tiempo es la latencia de detección. Este tiempo tiene dos partes de naturaleza distinta. La primera es el llenado del lote, que depende del tráfico del servicio, porque el lote se cierra solo al llegar su evento 50. La segunda es el retardo del \textit{pipeline}, desde que el lote se cierra hasta que se clasifica, que incluye la espera en cola y el análisis por la caché o por el SLM, más el envío de la alerta cuando el lote tiene un error. En la tabla~\ref{tab:res_sim_retardo} se presentan ambas partes con el modelo ajustado y la caché por evento de 0.90. Para cada etapa se indican la mediana y el percentil 95 (P95), que es el tiempo que no superó el 95\,\% de los lotes, y la columna de lotes indica qué porcentaje de ellos pasó por esa etapa. El llenado salió de las marcas de tiempo reales de los 223\,104 eventos, agrupados de 50 en 50, y no depende del modelo; la espera hasta que el modelo queda libre provino del modelo de colas con ese mismo tráfico, y las etapas de análisis y de envío fueron medidas en la simulación, en el equipo 1. Con el modelo base, que corrió en el equipo 2, el análisis por el SLM tomó una mediana de 7.3~segundos, también del orden de segundos; los tiempos de ambos modelos no se comparan entre sí, porque corrieron en equipos distintos.
 
 \begin{table}[!htb]
 \centering
@@ -425,9 +427,9 @@ El tiempo de respuesta del \textit{pipeline} es lo que pasa desde que llega el p
 \normalsize
 \end{table}
 
-El retardo del \textit{pipeline} fue de segundos. La mayoría de los lotes se resolvió en la caché en menos de una décima de segundo, y los que pasaron al SLM tardaron unos 3~segundos; como la caché por evento solo responde que un lote es normal, todas las alertas siguieron esta segunda ruta. El envío de la alerta tardó menos de 1~ms. Para estimar la espera en cola con el tráfico real, los 223\,104 eventos se ordenaron por su marca de tiempo, se agruparon de 50 en 50 y se pasaron por el modelo de colas con los tiempos de proceso medidos, limitados a 30~segundos: con la caché ningún lote esperó, y aun con el SLM solo el equipo estuvo ocupado menos del 2\,\% del tiempo y solo 5 lotes con el modelo base y 3 con el ajustado esperaron en cola, como máximo 12.5 y 3.7~segundos.
+El retardo del \textit{pipeline} fue de segundos. La mayoría de los lotes se resolvió en la caché en menos de una décima de segundo, y los que pasaron al SLM tardaron unos 3~segundos; como la caché por evento solo responde que un lote es normal, todas las alertas siguieron esta segunda ruta. El envío de la alerta tardó menos de 1~ms. Para estimar la espera en cola con el tráfico real, el análisis ordenó los 223\,104 eventos por su marca de tiempo, los agrupó de 50 en 50 y los pasó por el modelo de colas con los tiempos de proceso medidos, limitados a 30~segundos. Con la caché, ningún lote esperó; aun sin caché, el equipo estuvo ocupado menos del 2\,\% del tiempo, y apenas 5 lotes con el modelo base y 3 con el ajustado esperaron en cola, como máximo 12.5 y 3.7~segundos.
 
-El llenado del lote, en cambio, varió de alrededor de un minuto a varias horas según el momento del día, como se muestra en la figura~\ref{fig:res_latencia_hora}. Como el lote se cierra al llegar su evento 50, cuanto menos eventos llegan por hora, más tarda en completarse. El tráfico del servicio se concentró de lunes a viernes entre las 8 y las 17~horas, con 690 a 1\,880 eventos por hora en promedio, y en ese horario un lote se llenó en una mediana de 1 a 2~minutos; el valor más alto de ese rango corresponde a las 13 y 14~horas, cuando el tráfico bajó a entre 690 y 950 eventos por hora. Desde las 18~horas el tráfico cayó a entre 100 y 250 eventos por hora y la mediana del llenado subió a entre 6 y 16~minutos, y de madrugada, con 40 a 90 eventos por hora, a entre 20 y 56~minutos. Los fines de semana se registraron muy pocos eventos, de modo que sus 120 lotes tardaron una mediana de 30~minutos en llenarse, frente a 1.2~minutos los 4\,342 lotes de días laborables, y el lote más lento tardó unas 9~horas. Con el ritmo promedio de 0.179 eventos por segundo, un lote se llenaría en unos 4.7~minutos.
+El llenado del lote, en cambio, varió de alrededor de un minuto a varias horas según el momento del día, como se muestra en la figura~\ref{fig:res_latencia_hora}. Como el lote se cierra al llegar su evento 50, cuanto menos eventos llegan por hora, más tarda en completarse. El tráfico del servicio se concentró de lunes a viernes entre las 8 y las 17~horas, con 690 a 1\,880 eventos por hora en promedio, y en ese horario un lote se llenó en una mediana de 1 a 2~minutos; el valor más alto de ese rango corresponde a las 13 y 14~horas, cuando el tráfico bajó a entre 690 y 950 eventos por hora. Desde las 18~horas el tráfico cayó a entre 100 y 250 eventos por hora y la mediana del llenado subió a entre 6 y 16~minutos, y de madrugada, con 40 a 90 eventos por hora, a entre 20 y 56~minutos. Los fines de semana hubo muy pocos eventos, y sus 120 lotes tardaron una mediana de 30~minutos en llenarse, frente a 1.2~minutos los 4\,342 lotes de días laborables, y el lote más lento tardó unas 9~horas. Con el ritmo promedio de 0.179 eventos por segundo, un lote se llenaría en unos 4.7~minutos.
 
 \begin{figure}[!htb]
 \centering
@@ -436,9 +438,9 @@ El llenado del lote, en cambio, varió de alrededor de un minuto a varias horas 
 \label{fig:res_latencia_hora}
 \end{figure}
 
-La capacidad del \textit{pipeline} es el ritmo de llegada que puede atender sin que la cola crezca. Con el SLM solo, el modelo base atiende hasta unos 9 eventos por segundo y el ajustado unos 19; con la caché por evento de 0.90, esa capacidad pasó de 77 a 104 eventos por segundo con el base y se mantuvo entre 221 y 228 con el ajustado entre el primer y el último tercio del flujo, a medida que la proporción de lotes enviados al SLM bajó. El tráfico real quedó por debajo de todas esas capacidades, con 1.26 eventos por segundo en su hora de más tráfico y 4.88 en su minuto de más tráfico. En el modo de ritmo fijo, a 20 eventos por segundo y con el modelo base, la cola creció durante toda la ejecución con el SLM solo y la latencia mediana llegó a 1\,777~segundos, mientras que con la caché por evento exacta bajó a 30.6~segundos, con la misma detección (55 de 59 incidentes) y menos falsas alarmas (66 frente a 117).
+La capacidad del \textit{pipeline} es el ritmo de llegada que puede atender sin que la cola crezca. Con el SLM sin caché, el modelo base atiende hasta unos 9 eventos por segundo y el ajustado unos 19; con la caché por evento de 0.90, esa capacidad pasó de 77 a 104 eventos por segundo con el base y se mantuvo entre 221 y 228 con el ajustado entre el primer y el último tercio del flujo, a medida que la proporción de lotes enviados al SLM bajó. El tráfico real quedó por debajo de todas esas capacidades, con 1.26 eventos por segundo en su hora de más tráfico y 4.88 en su minuto de más tráfico. En el modo de ritmo fijo, a 20 eventos por segundo y con el modelo base, la cola creció durante toda la ejecución con el SLM sin caché y la latencia mediana llegó a 1\,777~segundos, mientras que con la caché por evento exacta bajó a 30.6~segundos, con la misma detección (55 de 59 incidentes) y menos falsas alarmas (66 frente a 117).
 
-Estas mediciones a ritmo fijo sirvieron también para validar el modelo de colas. Con el SLM solo, el modelo predijo una latencia mediana de 1\,848~segundos frente a los 1\,777 medidos, un error del 3.8\,\%. Con la caché por evento exacta predijo 68.8~segundos frente a 30.6: a ese ritmo el equipo estuvo ocupado el 91\,\% del tiempo, y con tan poco tiempo libre la espera en cola cambia mucho ante diferencias pequeñas en el tiempo de proceso, como la que hubo entre los tiempos usados por el modelo, medidos en el modo de velocidad máxima, y los del modo de ritmo fijo (mediana de 5.10 frente a 4.86~segundos por lote del SLM). Con el modelo de colas a ritmos constantes, cuyos resultados se muestran en la figura~\ref{fig:res_sim_latencia}, el SLM solo se volvió inestable por encima de unos 9 eventos por segundo con el base y de unos 18 con el ajustado, mientras que con la caché por evento con similitud ambos modelos se mantuvieron estables hasta 30 eventos por segundo, el ajustado con los umbrales de 0.85 a 0.99 y el base con los de 0.85 a 0.97.
+Estas mediciones a ritmo fijo sirvieron también para validar el modelo de colas. Con el SLM sin caché, el modelo predijo una latencia mediana de 1\,848~segundos frente a los 1\,777 medidos, un error del 3.8\,\%. Con la caché por evento exacta predijo 68.8~segundos frente a 30.6: a ese ritmo el equipo estuvo ocupado el 91\,\% del tiempo, y con tan poco tiempo libre la espera en cola cambia mucho ante diferencias pequeñas en el tiempo de proceso, como la que hubo entre los tiempos usados por el modelo, medidos en el modo de velocidad máxima, y los del modo de ritmo fijo (mediana de 5.10 frente a 4.86~segundos por lote del SLM). Con el modelo de colas a ritmos constantes, cuyos resultados se muestran en la figura~\ref{fig:res_sim_latencia}, el SLM sin caché se volvió inestable por encima de unos 9 eventos por segundo con el base y de unos 18 con el ajustado, mientras que con la caché por evento con similitud ambos modelos se mantuvieron estables hasta 30 eventos por segundo, el ajustado con los umbrales de 0.85 a 0.99 y el base con los de 0.85 a 0.97.
 
 
 \begin{figure}[!htb]

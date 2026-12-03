@@ -18,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 SERIES = [  # (config en growth.csv, etiqueta, color, estilo)
-    ("slm", "SLM solo", "#000000", ":"),
+    ("slm", "SLM sin caché", "#000000", ":"),
     ("batch:0.99", "Caché por lote 0.99", "#1f77b4", "-"),
     ("event:exact", "Caché por evento exacta", "#d62728", "--"),
     ("event:0.97", "Caché por evento 0.97", "#2ca02c", "-"),
