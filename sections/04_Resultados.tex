@@ -220,35 +220,7 @@ Ajustado con umbral & 0.978 & 1 & 4 & 0.96 & 0.86 & 0.91 & 0.93 & 0.91 [0.84, 0.
 
 La prueba global rechazó la igualdad en precisión, $F_1$, exactitud, especificidad y MCC, con un valor $p$ ajustado menor que 0.001, pero no en \textit{recall}, \textit{balanced accuracy} ni AUC. En la comparación por pares entre el modelo ajustado y el base, la diferencia fue significativa en esas cinco métricas, todas con un valor $p$ ajustado menor que 0.001.
 
-Entre el modelo base con umbral y el modelo base con su respuesta directa, la diferencia de MCC fue significativa, con un valor $p$ ajustado menor que 0.001. Entre el modelo ajustado y el modelo base con umbral, la diferencia de MCC no fue significativa (valor $p$ ajustado de 0.20), ni tampoco la de \textit{recall}. Los dos errores que el modelo ajustado siguió omitiendo también los omitió el modelo base con umbral. En las figuras~\ref{fig:res_ajuste_precision} a~\ref{fig:res_ajuste_mcc} se comparan las cuatro variantes con sus intervalos de confianza del 95\,\%, en una figura por métrica.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_precision.pdf}
-\caption{Precisión de Qwen3.5-9B base y ajustado, con su respuesta directa (círculos) y con el umbral elegido en la validación (rombos), sobre los 892 lotes de prueba (29 con error). Las barras son los intervalos de confianza del 95\,\%, y los corchetes indican el valor $p$ ajustado con Holm de la comparación del modelo ajustado con el base y con el base con umbral. n.s.: diferencia no significativa.}
-\label{fig:res_ajuste_precision}
-\end{figure}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_recall.pdf}
-\caption{\textit{Recall} de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\%. No se muestran comparaciones por pares porque la prueba global no fue significativa.}
-\label{fig:res_ajuste_recall}
-\end{figure}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_f1.pdf}
-\caption{$F_1$ de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. n.s.: diferencia no significativa.}
-\label{fig:res_ajuste_f1}
-\end{figure}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_mcc.pdf}
-\caption{MCC de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. n.s.: diferencia no significativa.}
-\label{fig:res_ajuste_mcc}
-\end{figure}
+Entre el modelo base con umbral y el modelo base con su respuesta directa, la diferencia de MCC fue significativa, con un valor $p$ ajustado menor que 0.001. Entre el modelo ajustado y el modelo base con umbral, las diferencias de precisión, $F_1$ y MCC no fueron significativas (valor $p$ ajustado de 0.20 en las tres), ni tampoco la de \textit{recall}. Los dos errores que el modelo ajustado siguió omitiendo también los omitió el modelo base con umbral.
 
 
 \section{Simulación en flujo continuo con errores inyectados}\label{sec:res_simulacion}
