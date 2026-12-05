@@ -407,11 +407,13 @@ Para aislar el efecto de la caché, en el modo de velocidad máxima únicamente 
 
 \subsection{Modelo de colas para la latencia}
 
-La latencia a otros ritmos de llegada proviene de un modelo de colas de un solo servidor que atiende los lotes en orden de llegada. Si el lote $k$ termina de llenarse en el instante $a_k$, que con un ritmo de $R$ eventos por segundo es $(\text{último evento} + 1)/R$, y su tiempo de proceso medido en el modo de velocidad máxima es $s_k$, su inicio $c_k$ y su fin $f_k$ son
+La latencia con otros patrones de llegada proviene de un modelo de colas de un solo servidor que atiende los lotes en orden de llegada. Si el lote $k$ termina de llenarse en el instante $a_k$ y su tiempo de proceso, medido en el modo de velocidad máxima, es $s_k$, su inicio $c_k$ y su fin $f_k$ son
 \begin{equation}
 c_k = \operatorname{max}(a_k, f_{k-1}), \qquad f_k = c_k + s_k,
 \end{equation}
-con lo que la espera en cola de cada lote depende de cuándo terminó el anterior; es la misma recurrencia que describe una cola atendida por un único servidor \cite{lindley1952_queues}. Los ritmos evaluados fueron 0.2 eventos por segundo, el ritmo real del servicio después del prefiltro (223\,104 eventos conservados en 309 horas), y 5, 10, 20 y 30 eventos por segundo. Como el modelo de colas estima la latencia sin ejecutar el \textit{pipeline} a cada ritmo, su estimación se comprobó con el modo de ritmo fijo: la latencia que el modelo predice a 20 eventos por segundo se comparó con la medida de extremo a extremo en ese modo, que procesa los eventos a ese mismo ritmo.
+con lo que la espera en cola de cada lote depende de cuándo terminó el anterior; es la misma recurrencia que describe una cola atendida por un único servidor \cite{lindley1952_queues}. Cada tiempo de proceso se limitó a 30~segundos, para que una pausa de unas tres horas del equipo del modelo base no se contara como tiempo de análisis.
+
+El instante $a_k$ se obtuvo de dos maneras. Con el tráfico real del servicio, los 223\,104 eventos conservados se ordenaron por su marca de tiempo y se agruparon de 50 en 50, y cada lote terminó de llenarse en el instante real de su evento 50; los tiempos de proceso de cada configuración se asignaron a esos lotes en el orden del flujo. Con un ritmo constante de $R$ eventos por segundo, $a_k = (\text{último evento} + 1)/R$, y los ritmos evaluados fueron 5, 10, 20 y 30 eventos por segundo, para ver hasta qué volumen se mantiene estable cada configuración. Para validar el modelo de colas, la latencia que predice a 20 eventos por segundo fue comparada con la medida en las ejecuciones a ritmo fijo del modelo base, con el SLM sin caché y con la caché por evento exacta.
 
 \subsection{Métricas de la simulación}
 
