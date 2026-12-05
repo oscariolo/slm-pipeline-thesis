@@ -41,17 +41,19 @@ def main():
         ref = series[(model, "slm")]
         label, color, _ = APPROACH["slm"]
         ax.plot([p[0] for p in ref], [p[2] for p in ref], ":", color=color, lw=1.4, label=label, zorder=4)
-        ys = [p[2] for p in ref]
+        ys, xs = [p[2] for p in ref], [p[0] for p in ref]
         for method, thr, label in BEST:  # solo la línea; el color identifica el método
             color = APPROACH[method][1]
             pts = series[(model, f"{method}:{thr}")]
             ax.plot([p[0] for p in pts], [p[2] for p in pts], "-", color=color, lw=1.5, label=label, zorder=3)
             ys += [p[2] for p in pts]
+            xs += [p[0] for p in pts]
         ax.set_title(title)
         ax.set_xlabel("Lotes procesados")
         ax.set_ylim(bottom=0)
-        range_frame(ax, "y", ys, "{:.0f}")  # eje y solo con el mínimo y el máximo
-        ax.grid(axis="x", alpha=0.3, lw=0.5)
+        range_frame(ax, "y", ys, "{:.0f}")  # ejes solo con el mínimo y el máximo
+        range_frame(ax, "x", xs, "{:,.0f}")
+        ax.set_xticks(ax.get_xticks(), [t.get_text().replace(",", " ") for t in ax.get_xticklabels()])
     axes[0].set_ylabel("Falsas alarmas acumuladas")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.01))
