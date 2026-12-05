@@ -152,7 +152,7 @@ Con este criterio, solo el 12.5\,\% de los lotes de error unánime (11 de 88) re
 
 Revisar los 4\,463 lotes no era viable, así que el criterio de los desarrolladores fue extendido al resto de forma reproducible, con registro del origen de cada etiqueta. Cada lote pasó, en orden, por las siguientes reglas, y decidió la primera que se cumplía. Si uno de los desarrolladores lo había revisado, valía su etiqueta. Si ningún LLM había votado error, el lote quedaba como normal, una regla que la muestra respalda, porque ninguno de los 44 lotes de normal unánime fue contradicho. Si algún evento cumplía una regla de error derivada del criterio de la tabla~\ref{tab:met_criterio} (respuestas 5xx, el mensaje ``Failed to complete request'', errores al crear o actualizar cuentas o errores de la API de AD, con exclusiones para ``ya existe'' y la política de contraseñas), el lote quedaba como error. Si todo lo señalado por los modelos era ``usuario no encontrado'' de AS400, el lote era normal. Por último, si el lote se parecía a lotes ya revisados, heredaba su etiqueta cuando había una mayoría clara.
 
-Para esta última regla, cada lote quedó descrito con una firma: el conjunto de tipos de evento (nivel, \textit{logger} y mensaje normalizado) de las líneas que habían señalado los LLM. La similitud entre dos lotes es el coeficiente de Jaccard entre sus firmas, cuya definición formal se presentó en el capítulo~\ref{cap:antecedentes} \cite{manning2008_ir}, y solo contaron los lotes revisados con una similitud de al menos 0.5. Cada uno de ellos aportó un voto por su etiqueta, ponderado por su similitud, y la pureza es la fracción de ese voto ponderado que obtiene la etiqueta mayoritaria. El lote heredaba la etiqueta solo si la pureza era de al menos 0.8; si los lotes parecidos estaban divididos, no había mayoría clara y el lote no recibía etiqueta por esta vía. El umbral de 0.5 resultó de comparar los valores 1.0, 0.7, 0.5 y 0.35 mediante una validación \textit{leave-one-out} sobre los primeros 176 lotes revisados, como compromiso entre la cantidad de lotes cubiertos y el acierto; como esa elección usó los mismos datos con que se mide, la validación es optimista.
+Para esta última regla, cada lote quedó descrito con una firma: el conjunto de tipos de evento (nivel, \textit{logger} y mensaje normalizado) de las líneas que habían señalado los LLM. La similitud entre dos lotes es el coeficiente de Jaccard entre sus firmas, cuya definición formal se presentó en el capítulo~\ref{cap:antecedentes} \cite{manning2008_ir}, y solo contaron los lotes revisados con una similitud de al menos 0.5. Cada uno de ellos aportó un voto por su etiqueta, ponderado por su similitud, y la pureza es la fracción de ese voto ponderado que obtiene la etiqueta mayoritaria. El lote heredaba la etiqueta solo si la pureza era de al menos 0.8; si los lotes parecidos estaban divididos, no había mayoría clara y el lote no recibía etiqueta por esta vía. El umbral de 0.5 resultó de comparar los valores 1.0, 0.7, 0.5 y 0.35 mediante una validación \textit{leave-one-out} sobre los primeros 176 lotes revisados: cada lote revisado recibió la etiqueta de la regla sin contarse a sí mismo, y esa etiqueta se comparó con la decisión de los desarrolladores. El valor elegido equilibra la cantidad de lotes cubiertos y el acierto. Al repetir la validación con los 285 lotes revisados que tenían algún voto de error, la regla etiquetó 167 como normales, y 6 de ellos (3.6\,\%) eran errores según los desarrolladores. Como esos lotes incluyen los que sirvieron para elegir el umbral, en los lotes no revisados la proporción podría ser mayor.
 
 Si ninguna regla aplicaba, el lote no recibía el voto de los LLM, sino que pasaba a revisión. Así hubo tres rondas dirigidas, con 91, 17 y 1 representantes de grupos de lotes idénticos que cubrieron 110, 22 y 1 lotes. En total, los desarrolladores de la DTIC revisaron 329 lotes (7.4\,\%), de los cuales 39 resultaron error y 290 normales.
 
@@ -244,7 +244,7 @@ La caché por lote trata cada lote como un solo texto. El modelo de \textit{embe
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/cache_lote.pdf}
-\caption{Caché por lote con un umbral de 0.99 en dos lotes del flujo de la simulación, resumidos por tipo de evento: el lote 10 reutiliza la respuesta del lote 9 y el lote 11 pasa al SLM.}
+\caption{Caché por lote con un umbral de 0.99 en dos lotes del flujo de la simulación, resumidos por tipo de evento.}
 \label{fig:met_cache_lote}
 \end{figure}
 
@@ -270,7 +270,7 @@ La vía rápida añade a la caché por evento una regla para emitir alertas. Si 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/via_rapida.pdf}
-\caption{Vía rápida, variante exacta, en el lote 591 del flujo de la simulación: sin eventos desconocidos y con uno sospechoso, se alerta sin consultar al SLM.}
+\caption{Vía rápida, variante exacta, en el lote 591 del flujo de la simulación.}
 \label{fig:met_via_rapida}
 \end{figure}
 
@@ -307,7 +307,7 @@ Los negativos difíciles son lotes normales que el modelo sin ajustar marcaba co
 
 \subsection{Entrenamiento y despliegue}
 
-El ajuste aplicó QLoRA \cite{dettmers2023_qlora}: el modelo base Qwen3.5-9B quedó cargado en 4 bits con NormalFloat (NF4), a partir de una copia ya cuantizada para no agotar la RAM, y sobre él se entrenó un adaptador LoRA de rango 16, $\alpha = 32$ y \textit{dropout} de 0.05 en todas las capas lineales, con unos 43 millones de parámetros entrenables, el 0.48\,\% del modelo. Esta configuración está en línea con lo observado en una búsqueda de hiperparámetros sobre modelos de 7\,000 a 65\,000 millones de parámetros, donde un \textit{dropout} de 0.05 resultó útil en los modelos más pequeños y el rango no influyó en el desempeño final cuando el adaptador se aplicaba a todas las capas \cite{dettmers2023_qlora}. La pérdida estaba ponderada para compensar el desbalance de clases: los ejemplos con error pesan 4 veces, los negativos difíciles 2 veces y el \textit{token} de decisión (\texttt{true} o \texttt{false}), 10 veces, porque es el que determina la clasificación. El entrenamiento usó una tasa de aprendizaje de $10^{-4}$, dos épocas, acumulación de gradientes de 8 ejemplos (174 pasos) y hasta 6\,144 \textit{tokens} por ejemplo. Cada 20 pasos, el proceso validó el modelo y guardó un punto de control, y al final conservó el de menor pérdida de validación.
+El ajuste aplicó QLoRA \cite{dettmers2023_qlora}: el modelo base Qwen3.5-9B quedó cargado en 4 bits con NF4, a partir de una copia ya cuantizada para no agotar la RAM, y sobre él se entrenó un adaptador LoRA de rango 16, $\alpha = 32$ y \textit{dropout} de 0.05 en todas las capas lineales, con unos 43 millones de parámetros entrenables, el 0.48\,\% del modelo. Esta configuración está en línea con lo observado en una búsqueda de hiperparámetros sobre modelos de 7\,000 a 65\,000 millones de parámetros, donde un \textit{dropout} de 0.05 resultó útil en los modelos más pequeños y el rango no influyó en el desempeño final cuando el adaptador se aplicaba a todas las capas \cite{dettmers2023_qlora}. La pérdida estaba ponderada para compensar el desbalance de clases: los ejemplos con error pesan 4 veces, los negativos difíciles 2 veces y el \textit{token} de decisión (\texttt{true} o \texttt{false}), 10 veces, porque es el que determina la clasificación. El entrenamiento usó una tasa de aprendizaje de $10^{-4}$, dos épocas, acumulación de gradientes de 8 ejemplos (174 pasos) y hasta 6\,144 \textit{tokens} por ejemplo. Cada 20 pasos, el proceso validó el modelo y guardó un punto de control, y al final conservó el de menor pérdida de validación.
 
 El entrenamiento corrió en el servidor facilitado por la DTIC, duró 10.6~horas y alcanzó un máximo de 19.1~GiB de memoria de GPU, dentro de los 22.5~GiB de su tarjeta NVIDIA L4. La pérdida de validación bajó de 0.239, tras el primer cuarto de época, a un mínimo de 0.166 en la época 1.6, y se mantuvo estable hasta el final (0.167).
 
@@ -316,7 +316,7 @@ Llama.cpp convirtió el adaptador al formato GGUF, con un tamaño de 86~MB, y un
 
 \section{Notificación, recomendación y \textit{dashboard}}\label{sec:met_notificacion}\label{sec:met_dashboard}
 
-La detección se complementa con los mecanismos que llevan el resultado a las personas responsables. Un proceso en segundo plano actúa solo sobre los lotes con error válidos, para que el ciclo de clasificación nunca tenga que esperarlo. Por cada lote con error, envía una alerta corta a un canal de Slack, la plataforma de mensajería que usa el equipo de la DTIC, con el modelo, la ejecución, el lote, la probabilidad de error y los archivos de origen, y solicita a un LLM separado, el recomendador, una causa probable y una acción sugerida. El recomendador es un modelo configurable servido por Ollama; en este trabajo fue Qwen2.5-7B \cite{qwen2024_qwen25}, con temperatura 0.2, una ventana de contexto de 8\,192 \textit{tokens}, un máximo de 600 \textit{tokens} de respuesta y un límite de 12\,000 caracteres de entrada para que el lote quepa en la ventana. Las recomendaciones solo aparecen en el \textit{dashboard} y no en la alerta, y el recomendador sugiere sin ejecutar ninguna acción. La recomendación es un apoyo al análisis de causa raíz que realiza el equipo de operación, y no un análisis de causa raíz automático: propone una causa probable a partir de los eventos del lote, sin correlacionar métricas ni trazas, para que el responsable no parta de cero. La calidad de las recomendaciones no fue evaluada formalmente.
+La detección se complementa con los mecanismos que llevan el resultado a las personas responsables. Un proceso en segundo plano actúa solo sobre los lotes con error válidos, para que el ciclo de clasificación nunca tenga que esperarlo. Por cada lote con error, envía una alerta corta a un canal de Slack, la plataforma de mensajería que usa el equipo de la DTIC, con el modelo, la ejecución, el lote, la probabilidad de error y los archivos de origen, y solicita a un LLM separado, el recomendador, una causa probable y una acción sugerida. El recomendador es un modelo configurable servido por Ollama; en este trabajo fue Qwen2.5-7B \cite{qwen2024_qwen25}, con temperatura 0.2, una ventana de contexto de 8\,192 \textit{tokens}, un máximo de 600 \textit{tokens} de respuesta y un límite de 12\,000 caracteres de entrada para que el lote quepa en la ventana. Las recomendaciones solo aparecen en el \textit{dashboard} y no en la alerta, y el recomendador sugiere sin ejecutar ninguna acción. La recomendación es un apoyo al RCA que realiza el equipo de operación, y no un RCA automático: propone una causa probable a partir de los eventos del lote, sin correlacionar métricas ni trazas, para que el responsable no parta de cero. La calidad de las recomendaciones no fue evaluada formalmente.
 
 El \textit{dashboard} es una interfaz web propia que sigue una ejecución en vivo y muestra su estado, las métricas, los lotes fallidos, las alertas y las recomendaciones. También permite inyectar errores simulados en un \textit{pipeline} en ejecución: antes de cada lote, el \textit{pipeline} agrega los errores pendientes en posiciones aleatorias, con la marca de tiempo y el hilo de un evento vecino, y registra si el lote que los contiene fue detectado. La figura~\ref{fig:met_dashboard} muestra su interfaz.
 
@@ -347,7 +347,7 @@ Cada lote del modelo fue comparado con el lote correspondiente del \textit{groun
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.75\textwidth]{figs/metodologia/curva_pr_ejemplo.jpeg}
-\caption{Ejemplo de curva de precisión-\textit{recall} (Ling-3.0-tiny, $N = 50$), con su precisión promedio (AP = 0.553) y la referencia del clasificador al azar, igual a la proporción de errores (0.029).}
+\caption{Ejemplo de curva de precisión-\textit{recall} (Ling-3.0-tiny, $N = 50$), con su AP (0.553) y la referencia del clasificador al azar, igual a la proporción de errores (0.029).}
 \label{fig:met_pr_ejemplo}
 \end{figure}
 
@@ -377,7 +377,7 @@ La evaluación por lotes mide la capacidad del modelo para clasificar, pero no c
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/metodologia/simulacion.pdf}
-\caption{Esquema de la simulación en flujo continuo. La barra indica de qué parte de la partición del ajuste fino proviene cada lote del flujo: los métodos de caché se compararon en el flujo completo y los dos modelos, solo en los lotes de prueba.}
+\caption{Esquema de la simulación en flujo continuo. La barra inferior indica de qué parte de la partición del ajuste fino proviene cada lote del flujo: la comparación de las cachés analiza el flujo completo, y la del modelo base frente al ajustado, solo los lotes de prueba.}
 \label{fig:met_simulacion}
 \end{figure}
 
@@ -411,7 +411,7 @@ La latencia a otros ritmos de llegada proviene de un modelo de colas de un solo 
 \begin{equation}
 c_k = \operatorname{max}(a_k, f_{k-1}), \qquad f_k = c_k + s_k,
 \end{equation}
-con lo que la espera en cola de cada lote depende de cuándo terminó el anterior, según la relación entre los tiempos de espera de clientes sucesivos de una cola con un solo servidor \cite{lindley1952_queues}. Los ritmos evaluados fueron 0.2 eventos por segundo, el ritmo real del servicio (223\,104 eventos en 309 horas), y 5, 10, 20 y 30 eventos por segundo. Para validar el modelo de colas, la latencia que predice a 20 eventos por segundo fue comparada con la medida en las ejecuciones a ritmo fijo.
+con lo que la espera en cola de cada lote depende de cuándo terminó el anterior; es la misma recurrencia que describe una cola atendida por un único servidor \cite{lindley1952_queues}. Los ritmos evaluados fueron 0.2 eventos por segundo, el ritmo real del servicio (223\,104 eventos en 309 horas), y 5, 10, 20 y 30 eventos por segundo. Para validar el modelo de colas, la latencia que predice a 20 eventos por segundo fue comparada con la medida en las ejecuciones a ritmo fijo.
 
 \subsection{Métricas de la simulación}
 

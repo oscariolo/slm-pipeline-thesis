@@ -45,28 +45,28 @@ En las comparaciones de Qwen3.5-9B con cada uno de los otros siete modelos, la d
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_precision.pdf}
-\caption{Precisión de los ocho SLM con $N = 50$ (4\,463 lotes, 130 con error), ordenados por MCC. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, la precisión de un clasificador al azar (0.029). Qwen3.5-9B obtuvo la mayor precisión y se distinguió de los otros siete modelos, mientras que Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.).}
+\caption{Precisión de los ocho SLM con $N = 50$ (4\,463 lotes, 130 con error), ordenados por MCC. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, la precisión de un clasificador al azar (0.029). n.s.: diferencia no significativa.}
 \label{fig:res_n50_precision}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_f1.pdf}
-\caption{$F_1$ de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\%. Qwen3.5-9B obtuvo el mayor $F_1$ y se distinguió de los otros siete modelos, mientras que Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.).}
+\caption{$F_1$ de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\%. n.s.: diferencia no significativa.}
 \label{fig:res_n50_f1}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_mcc.pdf}
-\caption{MCC de los ocho SLM con $N = 50$. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el MCC de un clasificador al azar (0). Qwen3.5-9B obtuvo el mayor MCC y se distinguió de los otros siete modelos; Granite-4.1-3B y Phi-3.5-mini no se distinguieron entre sí (n.s.), y el intervalo de SmolLM2-1.7B-Instruct incluye el valor del azar.}
+\caption{MCC de los ocho SLM con $N = 50$. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el MCC de un clasificador al azar (0). n.s.: diferencia no significativa.}
 \label{fig:res_n50_mcc}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/metricas_n50_balacc.pdf}
-\caption{\textit{Balanced accuracy} de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el valor de un clasificador al azar (0.5). Qwen3.5-9B obtuvo el mayor valor, y el Llama-3.2-1B \textit{log-analyzer} y SmolLM2-1.7B-Instruct quedaron cerca del azar.}
+\caption{\textit{Balanced accuracy} de los ocho SLM con $N = 50$, en el mismo orden de la figura~\ref{fig:res_n50_precision}. Las barras son los intervalos de confianza del 95\,\% y la línea discontinua, el valor de un clasificador al azar (0.5).}
 \label{fig:res_n50_balacc}
 \end{figure}
 
@@ -136,7 +136,7 @@ Las cifras de la sección anterior no indican si un modelo clasifica igual con m
 
 \begin{table}[!htb]
 \centering
-\caption{Consistencia de cada modelo con $N = 30$ frente a sus propias respuestas con $N = 50$ (7\,437 lotes). Alertas: lotes marcados como error; Repetidas: proporción de alertas de $N = 50$ que el modelo repite con el lote pequeño; Coincidentes: proporción de alertas del lote pequeño cuya referencia también era una alerta.}
+\caption{Consistencia de cada modelo con $N = 30$ frente a sus propias respuestas con $N = 50$ (7\,437 lotes). IC: intervalo de confianza; Alertas: lotes marcados como error; Repetidas: proporción de alertas de $N = 50$ que el modelo repite con el lote pequeño; Coincidentes: proporción de alertas del lote pequeño cuya referencia también era una alerta.}
 \label{tab:res_consistencia}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -191,7 +191,7 @@ Con $N = 20$, el acuerdo superó al azar en seis modelos, con un valor $p$ ajust
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.89\textwidth]{figs/resultados/kappa_barras.pdf}
-\caption{Kappa de Cohen de cada modelo con $N = 30$ y $N = 20$ frente a sus propias respuestas con $N = 50$, con su valor al final de cada barra; las barras huecas indican un acuerdo que no superó al azar. Granite-4.1-3B, Phi-3.5-mini y Qwen3.5-9B mantuvieron casi el mismo kappa con ambos tamaños, el de Gemma-3-4B subió y el de SmolLM2-1.7B-Instruct bajó con $N = 20$, y Ling-3.0-tiny, Ministral-3-3B y el Llama-3.2-1B \textit{log-analyzer} quedaron cerca de 0. Los intervalos de confianza del 95\,\% se presentan en las tablas~\ref{tab:res_consistencia} y~\ref{tab:res_consistencia_n20}.}
+\caption{Kappa de Cohen de cada modelo con $N = 30$ y $N = 20$ frente a sus propias respuestas con $N = 50$. Las barras huecas indican un acuerdo que no superó al azar. Los intervalos de confianza del 95\,\% están en las tablas~\ref{tab:res_consistencia} y~\ref{tab:res_consistencia_n20}.}
 \label{fig:res_kappa}
 \end{figure}
 
@@ -225,28 +225,28 @@ Entre el modelo base con umbral y el modelo base con su respuesta directa, la di
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_precision.pdf}
-\caption{Precisión de Qwen3.5-9B base y ajustado, con su respuesta directa (círculos) y con el umbral elegido en la validación (rombos), sobre los 892 lotes de prueba (29 con error). Las barras son los intervalos de confianza del 95\,\%, y los corchetes indican el valor $p$ ajustado con Holm de la comparación del modelo ajustado con el base y con el base con umbral. El ajuste fino elevó la precisión de 0.20 a 0.96, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
+\caption{Precisión de Qwen3.5-9B base y ajustado, con su respuesta directa (círculos) y con el umbral elegido en la validación (rombos), sobre los 892 lotes de prueba (29 con error). Las barras son los intervalos de confianza del 95\,\%, y los corchetes indican el valor $p$ ajustado con Holm de la comparación del modelo ajustado con el base y con el base con umbral. n.s.: diferencia no significativa.}
 \label{fig:res_ajuste_precision}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_recall.pdf}
-\caption{\textit{Recall} de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\%. La prueba global no rechazó la igualdad del \textit{recall} entre las cuatro variantes, y por eso la figura no muestra comparaciones por pares.}
+\caption{\textit{Recall} de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\%. No se muestran comparaciones por pares porque la prueba global no fue significativa.}
 \label{fig:res_ajuste_recall}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_f1.pdf}
-\caption{$F_1$ de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. El ajuste fino elevó el $F_1$ de 0.33 a 0.95, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
+\caption{$F_1$ de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. n.s.: diferencia no significativa.}
 \label{fig:res_ajuste_f1}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.83\textwidth]{figs/resultados/ajuste_ic_mcc.pdf}
-\caption{MCC de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. El ajuste fino elevó el MCC de 0.41 a 0.95, y el modelo ajustado no se distinguió del base con umbral (n.s.).}
+\caption{MCC de las mismas cuatro variantes de la figura~\ref{fig:res_ajuste_precision}. Las barras son los intervalos de confianza del 95\,\% y los corchetes, el valor $p$ ajustado con Holm. n.s.: diferencia no significativa.}
 \label{fig:res_ajuste_mcc}
 \end{figure}
 
@@ -269,7 +269,7 @@ En las tablas~\ref{tab:res_sim_deteccion} y~\ref{tab:res_sim_deteccion_ft} se co
 
 \begin{table}[!htb]
 \centering
-\caption{Detección en el flujo completo con el modelo base (4\,549 lotes, 216 incidentes), velocidad máxima. Omitidos en caché: incidentes no detectados cuyo lote respondió la caché sin consultar al SLM; FA: falsas alarmas; Bal. acc.: \textit{balanced accuracy}; Uso SLM: lotes enviados al modelo.}
+\caption{Detección en el flujo completo con el modelo base (4\,549 lotes, 216 incidentes) a velocidad máxima. Omitidos en caché: incidentes no detectados cuyo lote respondió la caché sin consultar al SLM; FA: falsas alarmas; Bal. acc.: \textit{balanced accuracy}; Uso SLM: lotes enviados al modelo.}
 \label{tab:res_sim_deteccion}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -346,7 +346,7 @@ En la figura~\ref{fig:res_sim_fa_mejores} se muestra cómo se acumularon las fal
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/sim_fa_mejores.pdf}
-\caption{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su mejor configuración, con el modelo base y con el ajustado; la línea punteada corresponde al SLM sin caché y la escala difiere entre paneles. Con el modelo base, la caché por evento de 0.85 terminó con 45 falsas alarmas frente a 520 con el SLM sin caché, mientras que la caché por lote y la vía rápida terminaron con 499 y 440. Con el modelo ajustado, la caché por evento y la caché por lote se mantuvieron cerca del SLM sin caché (4 y 8 frente a 7), y la vía rápida acumuló 54.}
+\caption{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su mejor configuración, con el modelo base y con el ajustado. La línea punteada corresponde al SLM sin caché y la escala difiere entre paneles.}
 \label{fig:res_sim_fa_mejores}
 \end{figure}
 
@@ -460,6 +460,6 @@ La calidad de las recomendaciones no se evaluó de forma cuantitativa, y en la s
 \small (a) Alertas en el canal de Slack.\\[0.3cm]
 \includegraphics[width=\textwidth]{figs/resultados/ReccomendationDashboard.png}\\[0.2cm]
 \small (b) Tarjeta de recomendaciones del \textit{dashboard}.
-\caption{Alertas y recomendaciones de una ejecución en flujo continuo con Qwen3.5-9B. El lote 121 corresponde a un lote con error del \textit{ground truth} insertado en el flujo: (a) su alerta, con probabilidad de error de 1.00, y (b) la causa probable y las acciones sugeridas por el recomendador, Qwen2.5-7B.}
+\caption{Alertas y recomendaciones de una ejecución en flujo continuo con Qwen3.5-9B. El lote 121 corresponde a un lote con error del \textit{ground truth} insertado en el flujo: (a) su alerta y (b) la causa probable y las acciones sugeridas por el recomendador, Qwen2.5-7B.}
 \label{fig:res_recomendacion}
 \end{figure}

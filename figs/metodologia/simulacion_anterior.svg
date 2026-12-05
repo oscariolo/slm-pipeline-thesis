@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460pt" height="172pt" viewBox="0 0 460 172" font-family="Lato, 'Helvetica Neue', Arial, sans-serif">
+<title>Esquema de la simulación en flujo continuo</title>
+<defs><marker id="arr_222222" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/></marker><marker id="arr_007A5E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#007A5E"/></marker></defs>
+<rect width="460" height="172" fill="#ffffff"/>
+<g id="servidor">
+  <rect x="6.0" y="14.0" width="128" height="44" rx="4" fill="#E3F4EF" stroke="#007A5E" stroke-width="0.9"/>
+  <text x="70.0" y="28.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#222222">Servidor de logs local</text>
+  <text x="70.0" y="38.5" text-anchor="middle" font-size="7.0" fill="#555555">4 333 lotes normales</text>
+  <text x="70.0" y="47.5" text-anchor="middle" font-size="7.0" fill="#555555">+ 216 incidentes, 1 cada 20 lotes</text>
+</g>
+<g id="pipeline">
+  <rect x="188.0" y="14.0" width="120" height="44" rx="4" fill="#FDF3DF" stroke="#B07800" stroke-width="1.6"/>
+  <text x="248.0" y="28.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#222222"><tspan font-style="italic">Pipeline</tspan> real</text>
+  <text x="248.0" y="38.5" text-anchor="middle" font-size="7.0" fill="#555555">SLM base o ajustado</text>
+  <text x="248.0" y="47.5" text-anchor="middle" font-size="7.0" fill="#555555">18 configuraciones de caché</text>
+</g>
+<g id="alertas">
+  <rect x="350.0" y="14.0" width="100" height="44" rx="4" fill="#FBE9DE" stroke="#C04A00" stroke-width="0.9"/>
+  <text x="400.0" y="31.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#222222">Registro de alertas</text>
+  <text x="400.0" y="42.0" text-anchor="middle" font-size="7.0" fill="#555555">lote, ruta e instante</text>
+</g>
+<path d="M 134.0 36.0 L 187.5 36.0" fill="none" stroke="#222222" stroke-width="0.9" marker-end="url(#arr_222222)"/>
+<text x="161.0" y="32.0" text-anchor="middle" font-size="6.6" fill="#555555">HTTP</text>
+<text x="161.0" y="45.0" text-anchor="middle" font-size="6.2" fill="#555555">máx. o 20 ev/s</text>
+<path d="M 308.0 36.0 L 349.5 36.0" fill="none" stroke="#222222" stroke-width="0.9" marker-end="url(#arr_222222)"/>
+<g id="origen">
+  <text x="380.0" y="76.0" text-anchor="end" font-size="6.8" fill="#555555">origen de los lotes del flujo</text>
+  <rect x="140.0" y="80.0" width="168" height="13" fill="#EAEAEA" stroke="#888888" stroke-width="0.7"/>
+  <text x="224.0" y="88.9" text-anchor="middle" font-size="6.4" fill="#333333">entrenamiento (70 %)</text>
+  <rect x="308.0" y="80.0" width="24" height="13" fill="#F5F5F5" stroke="#888888" stroke-width="0.7"/>
+  <text x="320.0" y="88.9" text-anchor="middle" font-size="6.0" fill="#333333">val.</text>
+  <rect x="332.0" y="80.0" width="48" height="13" fill="#FDF3DF" stroke="#B07800" stroke-width="1.2"/>
+  <text x="356.0" y="88.9" text-anchor="middle" font-size="6.4" font-weight="bold" fill="#222222">prueba (20 %)</text>
+</g>
+<g id="analisis">
+  <rect x="90.0" y="110.0" width="330" height="56" rx="4" fill="#F2F2F2" stroke="#666666" stroke-width="0.9"/>
+  <text x="255.0" y="122.0" text-anchor="middle" font-size="8.2" font-weight="bold" fill="#222222">Análisis</text>
+  <rect x="98.0" y="128.0" width="153" height="30" rx="3" fill="#FFFFFF" stroke="#888888" stroke-width="0.8"/>
+  <text x="174.5" y="140.5" text-anchor="middle" font-size="7.0" font-weight="bold" fill="#222222">Flujo completo: 4 549 lotes</text>
+  <text x="174.5" y="150.5" text-anchor="middle" font-size="6.8" fill="#555555">comparación de las cachés</text>
+  <rect x="259.0" y="128.0" width="153" height="30" rx="3" fill="#FDF3DF" stroke="#B07800" stroke-width="1.2"/>
+  <text x="335.5" y="140.5" text-anchor="middle" font-size="7.0" font-weight="bold" fill="#222222">Solo prueba: 912 lotes</text>
+  <text x="335.5" y="150.5" text-anchor="middle" font-size="6.8" fill="#555555">modelo base frente a ajustado</text>
+</g>
+<path d="M 356.0 93.0 L 356.0 127.5" fill="none" stroke="#B07800" stroke-width="0.9" stroke-dasharray="2.5 1.8"/>
+<path d="M 70.0 58.0 L 70.0 143.0 L 89.5 143.0" fill="none" stroke="#007A5E" stroke-width="0.9" stroke-dasharray="3.5 2.2" marker-end="url(#arr_007A5E)"/>
+<text x="74.0" y="72.0" text-anchor="start" font-size="6.4" fill="#007A5E">plan de inyección</text>
+<path d="M 400.0 58.0 L 400.0 109.5" fill="none" stroke="#222222" stroke-width="0.9" marker-end="url(#arr_222222)"/>
+</svg>

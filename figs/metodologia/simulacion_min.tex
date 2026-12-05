@@ -1,0 +1,56 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[sfdefault]{roboto}
+\usepackage[T1]{fontenc}
+\usetikzlibrary{positioning,calc,arrows.meta,decorations.pathreplacing}
+% icono(x0,y0,x1,y1) en pt desde arriba-izquierda de arquitectura_pipeline.pdf (953x1020)
+\newcommand{\icono}[5]{\includegraphics[height=#5,trim={#1bp {\numexpr1020-#4\relax bp} {\numexpr953-#3\relax bp} #2bp},clip]{arquitectura_pipeline.pdf}}
+\definecolor{gt}{HTML}{0F6CBD}\definecolor{pip}{HTML}{B07800}\definecolor{ev}{HTML}{007A5E}
+\definecolor{err}{HTML}{C0392B}\definecolor{gris}{HTML}{BDBDBD}
+\tikzset{lbl/.style={font=\bfseries\footnotesize,align=center},
+  flecha/.style={-{Triangle[length=5pt,width=6pt]},line width=1.6pt,black!85}}
+\begin{document}
+\begin{tikzpicture}
+% servidor
+\node (srv) at (0,0) {\icono{442}{63}{500}{126}{1.25cm}};
+\node[lbl,below=1pt of srv] (srvl) {Servidor de logs};
+% flujo de lotes
+\foreach \i in {0,...,9}{
+  \pgfmathsetmacro{\c}{ifthenelse(\i==3||\i==8,"err","gris")}
+  \fill[\c] (1.45+\i*0.36,-0.16) rectangle ++(0.28,0.32);}
+\draw[flecha] (4.95,0) -- (5.55,0);
+\node[font=\scriptsize\bfseries,align=center,text=black!70] at (3.25,-0.52) {lotes normales};
+\node[font=\scriptsize\bfseries,align=center,text=err] at (3.25,-0.82) {+ incidentes inyectados};
+% pipeline
+\node[draw=pip,line width=1.1pt,rounded corners=4pt,minimum width=3.3cm,minimum height=1.9cm] (pipbox) at (7.35,0) {};
+\node at (6.55,0) {\icono{441}{292}{501}{359}{1.05cm}};
+\node at (8.15,0) {\icono{108}{472}{166}{535}{1.15cm}};
+\node[lbl,text=pip,above=1pt of pipbox] {\itshape Pipeline};
+\node[font=\scriptsize\bfseries,text=black!70] at (6.55,-0.78) {caché};
+\node[font=\scriptsize\bfseries,text=black!70] at (8.15,-0.78) {SLM};
+\draw[flecha] (pipbox.east) -- ++(0.7,0) coordinate (a1);
+% alertas
+\node[right=0pt of a1] (al) {\icono{438}{715}{506}{768}{0.95cm}};
+\node[lbl,below=1pt of al] {Alertas};
+\draw[flecha] (al.east) -- ++(0.7,0) coordinate (a2);
+% evaluación
+\node[right=0pt of a2] (ev) {\icono{777}{563}{853}{631}{1.2cm}};
+\node[lbl,below=1pt of ev] (evl) {Evaluación};
+% plan de inyección
+\draw[ev,line width=1.1pt,dash pattern=on 4pt off 3pt,-{Triangle[length=5pt,width=6pt]}]
+  (srvl.south) -- (srvl.south |- 0,-1.45) -| (evl.south);
+\node[font=\scriptsize\bfseries,text=ev,fill=white,inner sep=2pt] at (7.0,-1.45) {registro de incidentes};
+% partición temporal (orden del flujo)
+\begin{scope}[yshift=-2.35cm]
+\fill[gris!55] (1.45,0) rectangle (9.85,0.32);
+\fill[gris!32] (9.85,0) rectangle (11.05,0.32);
+\fill[pip!35] (11.05,0) rectangle (13.45,0.32);
+\node[font=\scriptsize] at (5.65,0.16) {entrenamiento (70\,\%)};
+\node[font=\fontsize{6.2}{7}\selectfont,inner sep=0pt] at (10.45,0.16) {val. (10\,\%)};
+\node[font=\scriptsize\bfseries] at (12.25,0.16) {prueba (20\,\%)};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt},line width=0.9pt,pip] (11.05,-0.06) -- (13.45,-0.06)
+  node[midway,below=5pt,lbl,text=pip] {base vs.\ ajustado};
+\draw[decorate,decoration={brace,mirror,amplitude=5pt},line width=0.9pt] (1.45,-0.75) -- (13.45,-0.75)
+  node[midway,below=6pt,lbl] {comparación de cachés};
+\end{scope}
+\end{tikzpicture}
+\end{document}
