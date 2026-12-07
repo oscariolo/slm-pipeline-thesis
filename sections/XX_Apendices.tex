@@ -2,11 +2,11 @@
 \phantomsection
 \addcontentsline{toc}{chapter}{Anexos}
 
-\section*{Anexo A --- \textit{Prompt} de la votación por \textit{batch}}\label{ap:prompt_votacion}
-\phantomsection
-\addcontentsline{toc}{section}{Anexo A --- Prompt de la votación por batch}
+\phantomsection\label{ap:prompt_votacion}
+\section*{Anexo A --- \textit{Prompt} de la votación por lote}
+\addcontentsline{toc}{section}{Anexo A --- Prompt de la votación por lote}
 
-Texto del mensaje de sistema usado por los tres LLM (\texttt{qwen2.5:7b}, \texttt{llama3.1:8b}, \texttt{mistral:7b}) en \texttt{batch\_voter.py}; solo se ajustaron los saltos de línea. El mensaje de usuario es ``Batch of $N$ log events:'' seguido del texto del \textit{batch} y ``Give the verdict for this batch.''. Obsérvese que el \textit{prompt} incluye como error la política de contraseñas, los usuarios no encontrados y las respuestas HTTP 4xx, que los expertos clasificaron después como normales.
+Texto del mensaje de sistema usado por los tres LLM (\texttt{qwen2.5:7b}, \texttt{llama3.1:8b}, \texttt{mistral:7b}) en \texttt{batch\_voter.py}; solo se ajustaron los saltos de línea. El mensaje de usuario es ``Batch of $N$ log events:'' seguido del texto del lote y ``Give the verdict for this batch.''. Obsérvese que el \textit{prompt} incluye como error la política de contraseñas, los usuarios no encontrados y las respuestas HTTP 4xx, que los expertos clasificaron después como normales.
 
 \small
 \begin{verbatim}
@@ -41,11 +41,11 @@ Respond ONLY with valid JSON, no extra text:
 \end{verbatim}
 \normalsize
 
-\section*{Anexo B --- \textit{Prompt} de los SLM evaluados}\label{ap:prompt_slm}
-\phantomsection
+\phantomsection\label{ap:prompt_slm}
+\section*{Anexo B --- \textit{Prompt} de los SLM evaluados}
 \addcontentsline{toc}{section}{Anexo B --- Prompt de los SLM evaluados}
 
-Mensaje de sistema de \texttt{log\_analysis/models/generative.py}; el \textit{batch} se envía como líneas numeradas en el mensaje de usuario.
+Mensaje de sistema de \texttt{log\_analysis/models/generative.py}; el lote se envía como líneas numeradas en el mensaje de usuario.
 
 \small
 \begin{verbatim}
