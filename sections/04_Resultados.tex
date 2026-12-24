@@ -356,12 +356,12 @@ Vía rápida & exacta & 201 & \nuevo{2} & 54 & 0.79 & \nuevo{0.976} & \nuevo{0.9
 \normalsize
 \end{table}
 
-En la figura~\ref{fig:res_sim_fa_mejores} se muestra cómo se acumularon las falsas alarmas a lo largo del flujo con cada método en su mejor configuración, que es la de mayor MCC en ambas tablas, o la de menor uso del SLM en caso de empate, y resultó la misma con los dos modelos: la caché por lote de 0.99, la caché por evento de 0.85 y la vía rápida exacta.
+En la figura~\ref{fig:res_sim_fa_mejores} se muestra cómo se acumularon las falsas alarmas a lo largo del flujo con cada método en \tachado{su mejor configuración, que es la de mayor MCC en ambas tablas, o la de menor uso del SLM en caso de empate,}{``mejor'' sugería un umbral óptimo; el criterio combina la detección, las falsas alarmas y el uso del SLM entre las configuraciones evaluadas} \nuevo{la configuración que mejor equilibró, entre las evaluadas, la detección de errores, las falsas alarmas y el uso del SLM: la de mayor MCC en ambas tablas, que resume los errores detectados y las falsas alarmas, o, en caso de empate, la que envió menos lotes al SLM. Esa configuración} resultó la misma con los dos modelos: la caché por lote de 0.99, la caché por evento de 0.85 y la vía rápida exacta. \nuevo{La caché por evento de 0.90 es, además, el umbral más bajo con el que el modelo ajustado conservó la detección del SLM sin caché, con 201 incidentes, y por eso es la configuración del tiempo de respuesta y de las conclusiones. Ambas elecciones se hicieron sobre los resultados de la propia simulación, así que señalan las configuraciones más aptas para este corpus y no un umbral óptimo en general.}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figs/resultados/sim_fa_mejores.pdf}
-\caption{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su mejor configuración, con el modelo base y con el ajustado. La línea punteada corresponde al SLM sin caché y la escala difiere entre paneles.}
+\caption[Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en su configuración más apta.]{Falsas alarmas acumuladas a lo largo del flujo completo con cada método de caché en \tachado{su mejor configuración}{el criterio no busca un óptimo} \nuevo{la configuración que mejor equilibró la detección, las falsas alarmas y el uso del SLM}, con el modelo base y con el ajustado. La línea punteada corresponde al SLM sin caché y la escala difiere entre paneles.}
 \label{fig:res_sim_fa_mejores}
 \end{figure}
 
