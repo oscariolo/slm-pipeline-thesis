@@ -271,7 +271,7 @@ Ajustado & -- & 1 & 0 & 0.96 & 1.00 & 0.98 & 1.00 & 0.98 [0.93, 1.00] & 0.993 \\
 \normalsize
 \end{table}
 
-\pendiente{D5 (C1, C3 y B7): fijar la postura sobre qué aporta el ajuste fino, porque el \textit{prompt} con el criterio completo alcanza el mismo MCC (0.981) y el modelo base con umbral no se distingue del ajustado (valor $p$ ajustado de 0.195). Esa postura cambia la redacción del resumen, del \textit{abstract} y del cap.~\ref{cap:conclusiones}.}
+\nuevo{Las dos variantes con el criterio tomaron la misma decisión que el modelo ajustado en los 892 lotes de prueba, con la misma falsa alarma, aunque con menos margen: con el criterio en texto, 9 lotes normales tuvieron una probabilidad de error entre 0.25 y 0.75, y en ambas variantes un error quedó apenas por encima de 0.5 (0.53 y 0.51), mientras que el ajustado no tuvo lotes normales en ese intervalo y su error menos probable tuvo 0.93. El criterio agregó 239 tokens a cada llamada, y 1\,048 con los ejemplos, mientras que el modelo ajustado conserva el \textit{prompt} original. Con ese \textit{prompt} original, que ya pedía tratar como normales las validaciones de contraseña y los usuarios no encontrados, 93 de las 114 falsas alarmas del modelo base correspondieron a esas dos condiciones: en 65 lotes señaló como error un usuario no encontrado, en 26 una contraseña rechazada por la política de seguridad y en 2 ambas.}
 
 
 \section{Simulación en flujo continuo con errores inyectados}\label{sec:res_simulacion}
