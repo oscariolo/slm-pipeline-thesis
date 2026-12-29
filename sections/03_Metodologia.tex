@@ -25,7 +25,7 @@ La primera parte es la construcción del \textit{ground truth}, la referencia de
 \label{fig:arquitectura}
 \end{figure}
 
-El sistema se usó en dos casos. En la evaluación por lotes, el \textit{pipeline} recorrió todos los logs históricos del servicio y cada respuesta fue comparada con el \textit{ground truth}, lo que permitió evaluar los modelos, los tamaños de lote y el ajuste fino. En la simulación en flujo continuo, un servidor local emitió los logs como si fueran el tráfico real del servicio, con errores inyectados en momentos conocidos, y el \textit{pipeline} los analizó en tiempo real, lo que permitió medir la detección, la latencia y la dependencia del modelo.
+El sistema se usó en dos casos. En la evaluación por lotes, el \textit{pipeline} recorrió todos los logs históricos del servicio y cada respuesta fue comparada con el \textit{ground truth}, lo que permitió evaluar los modelos, los tamaños de lote y el ajuste fino. En la simulación en flujo continuo, un servidor local emitió los logs como si fueran el tráfico real del servicio, con errores inyectados en momentos conocidos, y el \textit{pipeline} los analizó \tachado{en tiempo real}{no se evaluó el tiempo real.} \nuevo{a medida que llegaban}, lo que permitió medir la detección, la latencia y la dependencia del modelo.
 
 \subsection{Entorno de desarrollo}\label{subsec:met_entorno}
 
@@ -397,7 +397,7 @@ El modelo ajustado y el modelo base fueron comparados solo sobre los 892 lotes d
 
 \section{Simulación en flujo continuo con errores inyectados}\label{sec:met_simulacion}\label{sec:met_inyeccion}
 
-La evaluación por lotes mide la capacidad del modelo para clasificar, pero no cómo se comporta el sistema completo cuando los logs llegan en tiempo real. Para comprobarlo, la simulación inyectó errores reales del \textit{ground truth} en un flujo de logs que el \textit{pipeline} analizó en tiempo real, y midió la tasa de detección, la latencia desde que el error aparece hasta que sale la alerta y las falsas alarmas. La simulación también mide cuánto deja de depender el sistema del SLM a medida que crece la base de \textit{embeddings}, y qué cambia al usar el SLM ajustado. Como el flujo recorre todo el corpus, incluye los lotes con los que se entrenó el modelo ajustado; por eso, la comparación entre el modelo base y el ajustado se calificó solo con los lotes que provienen de la parte de prueba. La figura~\ref{fig:met_simulacion} muestra el esquema del experimento.
+La evaluación por lotes mide la capacidad del modelo para clasificar, pero no cómo se comporta el sistema completo cuando los logs llegan \tachado{en tiempo real}{no se evaluó el tiempo real.} \nuevo{en flujo continuo}. Para comprobarlo, la simulación inyectó errores reales del \textit{ground truth} en un flujo de logs que el \textit{pipeline} analizó \tachado{en tiempo real}{no se evaluó el tiempo real.} \nuevo{a medida que llegaban}, y midió la tasa de detección, la latencia desde que el error aparece hasta que sale la alerta y las falsas alarmas. La simulación también mide cuánto deja de depender el sistema del SLM a medida que crece la base de \textit{embeddings}, y qué cambia al usar el SLM ajustado. Como el flujo recorre todo el corpus, incluye los lotes con los que se entrenó el modelo ajustado; por eso, la comparación entre el modelo base y el ajustado se calificó solo con los lotes que provienen de la parte de prueba. La figura~\ref{fig:met_simulacion} muestra el esquema del experimento.
 
 \begin{figure}[!htb]
 \centering
