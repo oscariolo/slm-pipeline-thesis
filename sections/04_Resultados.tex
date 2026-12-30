@@ -404,8 +404,6 @@ Sobre el flujo completo, las diferencias tuvieron la misma dirección en todas l
 
 \nuevo{Como la caché se llena a lo largo de todo el flujo, cuando llegan los lotes de prueba ya contiene respuestas a lotes de entrenamiento y de validación. Para separar ese efecto se reprodujo la caché por evento exacta con las respuestas grabadas, que coincidió con la ejecución en todos los lotes, y se registró de qué lotes provenían los eventos que respondió. Con el modelo ajustado, la caché respondió 504 lotes de prueba: 354 solo con eventos de otros lotes de prueba y 150 con algún evento de entrenamiento o de validación. Ninguno de esos 504 lotes era un error; como la caché por evento solo responde que un lote es normal, todos los errores de la prueba pasaron por el SLM.}
 
-\pendiente{C2: confirmar con el tutor que no hace falta repetir en el equipo 1 la simulación del modelo base. Con el umbral de 0.959, solo 1 de los 863 lotes normales de prueba comunes cambia de respuesta entre equipos (ver el párrafo que sigue a la tabla~\ref{tab:res_sim_prueba}).}
-
 \subsection{Dependencia del SLM a lo largo del flujo}
 
 A medida que la caché guarda vectores o claves, más lotes pueden resolverse sin el SLM. En la figura~\ref{fig:res_sim_crecimiento} se muestra, para cada método, el porcentaje de lotes enviados al SLM en cada ventana de 200 lotes a medida que avanza el flujo, con un panel por modelo; la línea superior es el SLM sin caché, que analiza todos los lotes.
@@ -473,8 +471,6 @@ Con el modelo de colas validado, la latencia del modelo base se estimó también
 \end{figure}
 
 \section{Notificación y recomendación}\label{sec:res_reaccion}
-
-\pendiente{H1 (R1, 4.8; R2, p.~85): decidir si se esperan las hojas de evaluación de las 30 recomendaciones, que ya están preparadas con su rúbrica en \texttt{paquete\_dtic/}, o si se declara que no se evaluaron y el objetivo correspondiente se califica como parcial.}
 
 La calidad de las recomendaciones no se evaluó de forma cuantitativa, y en la simulación las alertas se registraron en un archivo, sin enviarse a Slack. La figura~\ref{fig:res_recomendacion} proviene, por ello, de una ejecución aparte, con el envío a Slack activado, y muestra un ejemplo de una alerta y de la recomendación generada para un lote con error del \textit{ground truth}. El modelo ajustado escribió una descripción del error en todas sus alertas, pero dejó de proponer una acción, porque ese campo iba vacío en los ejemplos de entrenamiento; la causa probable y la acción sugerida siguen a cargo del recomendador.
 
